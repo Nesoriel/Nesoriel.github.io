@@ -1,67 +1,107 @@
 ---
-import { localizedPath, stripLocaleFromPath, type Locale } from '../config/site';
+import { localizedPath, type Locale } from '../config/site';
 import { getUi } from '../i18n/ui';
-import LanguageSwitcher from './LanguageSwitcher.astro';
+import Wordmark from './atlas/Wordmark.astro';
 import ThemeToggle from './ThemeToggle.astro';
-
 interface Props {
   locale: Locale;
   canonicalPath: string;
 }
-
-const { locale, canonicalPath } = Astro.props;
-const t = getUi(locale);
-const currentPath = stripLocaleFromPath(Astro.url.pathname);
-const isActive = (href: string) => href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+const { locale, canonicalPath: path } = Astro.props;
+const t = getUi(locale),
+  home = path === '/',
+  other = locale === 'en' ? 'zh-cn' : 'en';
+const links = t.nav.slice(1);
 ---
 
-<header class="sticky top-0 z-40 border-b border-site-border/70 bg-site-bg/86 backdrop-blur-xl">
-  <div class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-5 sm:px-6 lg:px-8">
-    <a href={localizedPath(locale, '/')} class="focus-ring flex items-center gap-3 rounded-lg" aria-label={t.header.homeLabel}>
-      <span class="grid h-9 w-9 place-items-center rounded-lg border border-site-border bg-site-bg-soft text-sm font-semibold text-site">N</span>
-      <span class="leading-none">
-        <span class="block font-semibold tracking-[-0.02em]">Nesoriel</span>
-        <span class="hidden text-[0.65rem] uppercase tracking-[0.18em] text-site-subtle sm:block">{t.header.labLabel}</span>
-      </span>
-    </a>
-    <nav class="hidden items-center gap-1 md:flex" aria-label={t.header.navLabel}>
-      {t.nav.map((item) => (
+<header
+  class:list={[
+    'mast',
+    { horizon: home, parchment: path === '/projects/' || path === '/projects/astralith/' },
+  ]}
+>
+  <a class="brand" href={localizedPath(locale, '/')} aria-label={t.header.homeLabel}>
+    {
+      home ? (
+        <>
+          <svg viewBox="0 0 100 90" aria-hidden="true" width="92">
+            <path d="M13 52a39 39 0 1 1 74 0" stroke="currentColor" stroke-width="1.6" fill="none" />
+            <path
+              fill="#ffc454"
+              d="M50 11 51 26 59 20 53 28 68 29 53 30 59 38 51 32 50 47 49 32 41 38 47 30 32 29 47 28 41 20 49 26Z"
+            />
+            <path
+              fill="#69b2b0"
+              d="M0 66Q16 54 25 62L20 66M74 63Q82 54 100 66H79M18 55Q27 46 36 54L32 56M63 54Q71 46 82 55L68 56M14 77Q50 90 87 77Q50 99 14 77"
+            />
+            <path
+              stroke="currentColor"
+              stroke-width="1.6"
+              fill="none"
+              d="M22 65Q32 61 41 52Q50 44 59 52L78 65"
+            />
+            <path fill="currentColor" d="M0 74C34 60 50 86 100 72C52 90 36 65 0 74" />
+          </svg>
+          <span>{t.header.labLabel}</span>
+        </>
+      ) : (
+        <Wordmark />
+      )
+    }
+  </a>
+  <nav aria-label={t.header.navLabel}>
+    {
+      links.map(({ href, label }) => (
         <a
-          href={localizedPath(locale, item.href)}
-          aria-current={isActive(item.href) ? 'page' : undefined}
-          class:list={[
-            'focus-ring rounded-md px-3 py-2 text-sm transition',
-            isActive(item.href) ? 'bg-site-bg-soft text-site ring-1 ring-site-border' : 'text-site-muted hover:bg-site-bg-soft hover:text-site',
-          ]}
+          class="wide"
+          aria-current={path.startsWith(href) ? 'page' : undefined}
+          href={localizedPath(locale, href)}
         >
-          {item.label}
+          {label}
         </a>
-      ))}
-    </nav>
-    <div class="flex items-center gap-2">
-      <a href={localizedPath(locale, '/search/')} class="focus-ring hidden h-10 items-center rounded-md border border-site-border bg-site-bg-soft px-3 text-sm text-site-muted transition hover:border-site-border-strong hover:text-site sm:inline-flex">{t.common.search}</a>
-      <div class="hidden sm:block"><LanguageSwitcher locale={locale} path={canonicalPath} /></div>
-      <ThemeToggle locale={locale} />
-      <button class="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-md border border-site-border bg-site-bg-soft text-site-muted md:hidden" type="button" aria-label={t.header.openNav} aria-expanded="false" data-mobile-nav-button>☰</button>
-    </div>
-  </div>
-  <nav class="hidden border-t border-site-border px-5 py-3 md:hidden" aria-label={t.header.mobileNavLabel} data-mobile-nav>
-    <div class="mx-auto flex max-w-7xl flex-col gap-2">
-      {t.nav.map((item) => (
-        <a href={localizedPath(locale, item.href)} class="focus-ring rounded-md px-3 py-2 text-sm text-site-muted hover:bg-site-bg-soft hover:text-site">{item.label}</a>
-      ))}
-      <a href={localizedPath(locale, '/search/')} class="focus-ring rounded-md px-3 py-2 text-sm text-site-muted hover:bg-site-bg-soft hover:text-site">{t.common.search}</a>
-      <div class="px-3 pt-2"><LanguageSwitcher locale={locale} path={canonicalPath} /></div>
-    </div>
+      ))
+    }
+    <a
+      data-lang
+      lang={other}
+      hreflang={other}
+      href={localizedPath(other, path)}
+      aria-label={other === 'en' ? 'English' : '简体中文'}>{other === 'en' ? 'EN' : '中文'}</a
+    >
+    <a class="wide" href="https://github.com/Nesoriel">GitHub ↗</a>
+    <details class="deck">
+      <summary aria-label={t.header.openNav}><span></span></summary>
+      <div class="drawer">
+        {
+          links.map(({ href, label }) => (
+            <a class="narrow" href={localizedPath(locale, href)}>
+              {label}
+            </a>
+          ))
+        }
+        <a class="narrow" href="https://github.com/Nesoriel">GitHub ↗</a>
+        <a href={localizedPath(locale, '/search/')}>{t.common.search} ↗</a>
+        {
+          home && (
+            <button class="hidden" data-pause data-resume={locale === 'en' ? 'Resume waves' : '继续海浪'}>
+              {locale === 'en' ? 'Pause waves' : '暂停海浪'}
+            </button>
+          )
+        }
+        <ThemeToggle locale={locale} />
+      </div>
+    </details>
   </nav>
 </header>
-
 <script>
-  const navButton = document.querySelector('[data-mobile-nav-button]');
-  const mobileNav = document.querySelector('[data-mobile-nav]');
-  navButton?.addEventListener('click', () => {
-    const isOpen = navButton.getAttribute('aria-expanded') === 'true';
-    navButton.setAttribute('aria-expanded', String(!isOpen));
-    mobileNav?.classList.toggle('hidden', isOpen);
+  const deck = document.querySelector<HTMLDetailsElement>('.deck')!;
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && deck.open) {
+      deck.open = false;
+      deck.querySelector('summary')?.focus();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (!deck.contains(e.target as Node)) deck.open = false;
   });
 </script>

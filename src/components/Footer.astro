@@ -1,4 +1,5 @@
 ---
+import LanguageSwitcher from './LanguageSwitcher.astro';
 import { localizedPath, siteConfig, type Locale } from '../config/site';
 import { getUi } from '../i18n/ui';
 
@@ -14,14 +15,16 @@ const t = getUi(locale);
   <div class="mx-auto grid w-full max-w-7xl gap-8 px-5 py-10 sm:px-6 md:grid-cols-[1.2fr_0.8fr_1fr] lg:px-8">
     <div>
       <div class="mb-3 flex items-center gap-3">
-        <span class="grid h-9 w-9 place-items-center rounded-lg border border-site-border bg-site-bg-soft text-sm font-semibold">N</span>
+        <img src="/favicon.svg" alt="" width="40" height="36"/>
         <span class="font-semibold">Nesoriel</span>
       </div>
       <p class="max-w-sm text-sm leading-6 text-site-muted">{t.footer.description}</p>
     </div>
     <nav class="flex flex-col gap-2 text-sm text-site-muted" aria-label={t.header.navLabel}>
+      <div><LanguageSwitcher locale={locale} path={Astro.url.pathname} /></div>
       {t.nav.map((item) => <a class="transition hover:text-site" href={localizedPath(locale, item.href)}>{item.label}</a>)}
       <a class="transition hover:text-site" href={localizedPath(locale, '/rss.xml')}>{t.common.rss}</a>
+      <a href={localizedPath(locale, '/search/')}>{t.common.search}</a>
     </nav>
     <div class="text-sm leading-6 text-site-muted md:text-right">
       <p>{t.footer.domain}: {siteConfig.domain}</p>

@@ -1,0 +1,30 @@
+<svg
+  class="dial"
+  viewBox="-625 -625 1250 1250"
+  preserveAspectRatio="none"
+  fill="none"
+  stroke="currentColor"
+  aria-hidden="true"
+>
+  <circle r="585"></circle>
+  <path stroke-dasharray="3 2" d="M0-618V618M-618 0H618"></path>
+  {
+    Array.from({ length: 360 }, (_, n) => (
+      <path
+        transform={`rotate(${n})`}
+        d={n % 10 === 0 ? 'M0-603v30' : n % 5 === 0 ? 'M0-596v17' : 'M0-591v4'}
+      />
+    ))
+  }
+</svg>
+<style>
+  .dial {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: #bf8635;
+    opacity: 0.63;
+    pointer-events: none;
+  }
+</style>

@@ -1,0 +1,22 @@
+---
+locale: en
+translationKey: vigilia
+title: Vigilia
+slug: vigilia
+description: Laptop motion and power alerts
+longDescription: Watch for changes in the camera view while away, log AC power events and optionally receive remote alerts via ntfy.
+status: active
+featured: true
+tags: [Linux, Alerts, Laptops]
+techStack: [Shell, Motion, systemd, ntfy, Wayland]
+repoUrl: https://github.com/Nesoriel/vigilia
+visibility: public
+---
+
+## Arm and inspect
+
+After following the repository setup guide, run `vigilia-arm` to arm the sentinel and lock the screen. Check its state with `vigilia-status`. Leave the ntfy topic empty to keep events local.
+
+## Current support
+
+Development focuses on Arch Linux and CachyOS with systemd user services and Wayland.

@@ -34,7 +34,6 @@ async function github(path, params = {}) {
   }
 
   const response = await fetch(url, { headers });
-  if (response.status === 404) return [];
   if (!response.ok) {
     const body = await response.text();
     throw new Error(`GitHub API request failed ${response.status} ${url.pathname}: ${body.slice(0, 300)}`);
@@ -106,7 +105,7 @@ const byTimestampDesc = (a, b) => b.timestamp.localeCompare(a.timestamp) || a.re
 
 function buildSummary(metrics) {
   if (metrics.totalActivities === 0) {
-    return 'No public GitHub activity was recorded in the last 24 hours. The lab stayed quiet while the static systems continued to run.';
+    return `No public GitHub activity was recorded during this ${windowHours}-hour window.`;
   }
 
   const parts = [
@@ -116,15 +115,13 @@ function buildSummary(metrics) {
     `${metrics.pullRequests} pull requests`,
     `${metrics.activeRepositories} active repositories`,
   ];
-  return `Nesoriel Pulse captured ${parts.join(', ')} across the tracked repositories in the last 24 hours.`;
+  return `Nesoriel Pulse captured ${parts.join(', ')} across the tracked repositories during this ${windowHours}-hour window.`;
 }
 
 function buildHighlights(metrics, repositories) {
   if (metrics.totalActivities === 0) {
     return [
       'No public commits, issues, or pull requests were recorded during this window.',
-      'The tracked repositories remain part of the daily Pulse watchlist.',
-      'This no-activity report is generated intentionally so the public rhythm stays auditable.',
     ];
   }
 

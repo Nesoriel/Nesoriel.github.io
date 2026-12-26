@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#0b0d14"/>
-  <path d="M18 44V20h6l16 15.2V20h6v24h-5.7L24 28.5V44h-6Z" fill="#f4f7fb"/>
-  <path d="M16 12h32" stroke="#818cf8" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="name">
+  <title id="name">Nesoriel · 星与群岛</title>
+  <path fill="#FFF8EA" d="M0 0H128V128H0Z"/>
+  <path fill="#052644" d="M23 80C4 50 24 9 64 9S124 50 105 80C116 48 99 15 64 15S12 48 23 80Z"/>
+  <path fill="#CD881C" d="M64 22L67 40L76 33L70 43L87 46L70 49L76 59L67 52L64 69L61 52L52 59L58 49L41 46L58 43L52 33L61 40Z"/>
+  <path fill="#278386" d="M11 88C22 85 24 79 34 84L28 88ZM28 79C36 73 37 68 48 75L42 79ZM80 75C91 68 92 73 100 79H86ZM94 84C104 79 106 85 117 88H100Z"/>
+  <path fill="#052644" d="M33 88C45 84 55 67 64 67S83 84 95 88H85C73 88 69 79 54 85Q47 88 43 88ZM13 97C47 80 66 116 115 95C77 124 47 90 13 97Z"/>
+  <path fill="#278386" d="M31 103C53 106 68 118 98 106Q72 128 31 103Z"/>
 </svg>

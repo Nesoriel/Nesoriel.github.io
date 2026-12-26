@@ -4,7 +4,7 @@ import PulseCard from '../components/PulseCard.astro';
 import { localizedPath, type Locale } from '../config/site';
 import { getUi } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatPulseDate, getPulseActivityStrip, localizePulseSummary, type PulseActivity, type PulseEntry } from '../lib/pulse';
+import { formatPulseDate, getPulseActivityStrip, localizePulseSummary, pulseHighlights, type PulseActivity, type PulseEntry } from '../lib/pulse';
 
 interface Props {
   locale: Locale;
@@ -15,7 +15,7 @@ interface Props {
 
 const { locale, entry, previous, next } = Astro.props;
 const t = getUi(locale);
-const stripItems = getPulseActivityStrip(7);
+const stripItems = getPulseActivityStrip(7,entry);
 
 const formatGeneratedAt = (value: string) =>
   new Intl.DateTimeFormat(locale === 'zh-cn' ? 'zh-CN' : 'en-US', {
@@ -57,10 +57,10 @@ const activitySections: Array<{ title: string; items: PulseActivity[] }> = [
 
     <div class="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
       <PulseCard title={t.pulse.summaryTitle}>
-        <p class="text-sm leading-7 text-site-muted">{entry.summary || t.pulse.summaryFallback}</p>
-        {entry.highlights.length > 0 && (
+        <p class="text-sm leading-7 text-site-muted">{localizePulseSummary(entry,locale)}</p>
+        {entry.metrics.totalActivities > 0 && (
           <ul class="mt-5 space-y-3 text-sm leading-7 text-site-muted">
-            {entry.highlights.map((highlight) => <li class="rounded-xl border border-site-border bg-site-bg-muted/30 px-4 py-3">{highlight}</li>)}
+            {pulseHighlights(entry,locale).map((highlight) => <li class="rounded-xl border border-site-border bg-site-bg-muted/30 px-4 py-3">{highlight}</li>)}
           </ul>
         )}
       </PulseCard>

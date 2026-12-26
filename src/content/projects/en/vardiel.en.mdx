@@ -1,0 +1,22 @@
+---
+locale: en
+translationKey: vardiel
+title: Vardiel
+slug: vardiel
+description: Linux diagnostics
+longDescription: Inspect network connectivity, containers, metrics and logs with read-only tools via the CLI or MCP.
+status: active
+featured: true
+tags: [Linux, Diagnostics, Observability]
+techStack: [Go, MCP, Docker, Kubernetes, Prometheus, Loki]
+repoUrl: https://github.com/Nesoriel/vardiel
+visibility: public
+---
+
+## List diagnostic tools
+
+Run `go run ./cmd/vardiel tool list` from the repository root to discover the available checks. Tools range from DNS lookups to container inspection, each with bounded inputs and outputs.
+
+## Development status
+
+Today the tools run read-only checks on request. Continuous monitoring and automatic recovery are on the [roadmap](https://github.com/Nesoriel/vardiel/pull/34).

@@ -14,6 +14,7 @@ const t = getUi(locale);
 
 <BaseLayout locale={locale} title={t.about.title} description={t.about.description} canonicalPath="/about/">
   <PageHeader eyebrow={t.about.eyebrow} title={t.about.heading} description={t.about.intro} />
+  <img class="mx-auto mb-10 w-full max-w-7xl" src="/atlas/ridge.webp" alt="" width="1680" height="560"/>
   <section class="mx-auto grid w-full max-w-7xl gap-5 px-5 pb-20 sm:px-6 md:grid-cols-2 lg:grid-cols-3 lg:px-8">
     {t.about.principles.map(([title, text]) => (
       <article class="surface-card rounded-lg p-6">

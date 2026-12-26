@@ -1,0 +1,49 @@
+---
+import Star from './Star.astro';
+---
+
+<span class="wordmark">
+  <span class="sr-only">Nesoriel</span>
+  <svg viewBox="0 0 784 150" fill="currentColor" aria-hidden="true">
+    <path
+      d="M0 4H32L130 116V31Q130 7 108 4H153Q134 7 134 31V148L25 26V119Q25 142 46 146H1Q21 142 21 119V22Q10 8 0 4"
+    ></path>
+    <path
+      id="letter-e"
+      fill-rule="evenodd"
+      d="M183 86C180 146 235 152 259 115C247 153 183 165 169 113C154 54 231 24 254 71Q258 79 258 86ZM184 83H241C240 38 195 42 184 83Z"
+    ></path>
+    <path
+      d="M350 57V78C341 53 321 47 308 53C290 61 297 78 318 86C348 97 357 104 353 124C349 148 314 157 282 139V112C293 142 318 151 332 142C349 131 342 116 319 107C294 97 280 90 284 72C288 49 322 43 350 57"
+    ></path>
+    <path
+      fill-rule="evenodd"
+      d="M425 49C494 49 494 148 425 148C356 148 356 49 425 49ZM420 52C371 56 384 151 430 145C478 140 466 47 420 52"
+    ></path>
+    <path
+      d="M495 58L520 49V66C537 41 562 47 566 58Q569 65 561 70Q543 47 520 72V130Q520 144 533 146H493Q505 144 505 130V70Q505 59 495 58M584 58L609 49V131Q609 143 622 146H581Q594 143 594 131V69Q594 59 584 58"
+    ></path>
+    <use href="#letter-e" x="473"></use>
+    <path d="M747 12L773 2V131Q773 144 784 146H745Q758 144 758 131V23Q758 13 747 12"></path>
+  </svg>
+  <span class="lodestar"><Star /></span>
+</span>
+<style>
+  .wordmark {
+    display: block;
+    position: relative;
+    width: 100%;
+  }
+  .lodestar {
+    position: absolute;
+    left: 76.28%;
+    top: 4%;
+    width: 8.8%;
+    transform: translate(-50%, -50%);
+    color: #b37818;
+  }
+  .lodestar :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+</style>

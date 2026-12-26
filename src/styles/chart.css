@@ -1,0 +1,368 @@
+.atlas,
+.section-view {
+  position: relative;
+  isolation: isolate;
+  min-height: 680px;
+  height: calc(100svh - var(--mast));
+  overflow: hidden;
+  font-family: var(--serif);
+}
+.parchment {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='s'%3E%3CfeTurbulence baseFrequency='.63' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h160v160H0z' filter='url(%23s)' opacity='.062'/%3E%3C/svg%3E");
+}
+.cartouche,
+.register,
+.chart-links {
+  position: absolute;
+  left: var(--edge);
+  z-index: 2;
+}
+.cartouche {
+  top: 10%;
+}
+.cartouche p {
+  text-transform: uppercase;
+  letter-spacing: 0.45em;
+  font-size: clamp(14px, 1.16vw, 25px);
+  font-weight: 600;
+}
+.cartouche h1 {
+  font-size: clamp(44px, min(5vw, 8svh), 106px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-top: 1.1rem;
+  line-height: 1.15;
+}
+:lang(en) .cartouche h1 {
+  font-size: min(3.8vw, 7svh);
+  letter-spacing: 0;
+  font-family: 'Times New Roman', serif;
+}
+.compass {
+  position: absolute;
+  right: var(--edge);
+  top: 3%;
+  color: var(--brass);
+  pointer-events: none;
+  z-index: 1;
+}
+.compass svg {
+  width: clamp(38px, 4vw, 85px);
+}
+.chart {
+  position: absolute;
+  inset: 0 0 0 22%;
+  overflow: hidden;
+}
+.map {
+  position: absolute;
+  width: 100%;
+  height: 108%;
+  top: -4%;
+  transition: transform 0.68s ease;
+  --x: 74.24%;
+  --y: 26.71%;
+}
+.map img,
+.ports,
+.ascent {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.map img {
+  mix-blend-mode: multiply;
+  mask-image: radial-gradient(ellipse 66% 68% at center, black 71%, transparent 100%);
+}
+.ports a {
+  cursor: pointer;
+  outline: none;
+}
+.ports text {
+  font-size: 26px;
+  fill: currentColor;
+  stroke: #fcf5e9;
+  stroke-width: 6px;
+  paint-order: stroke;
+  font-weight: 600;
+}
+.ports .coast {
+  fill: #387267;
+  fill-opacity: 0.035;
+  stroke: transparent;
+  transition:
+    stroke 0.25s,
+    fill-opacity 0.25s;
+}
+.ports a[aria-current='true'] .coast {
+  stroke: #946327;
+  stroke-width: 1.5px;
+  fill-opacity: 0.08;
+}
+.ports a:is(:hover, :focus-visible) .coast {
+  stroke: #985407;
+  stroke-width: 5px;
+  fill: #f3c275;
+  fill-opacity: 0.24;
+}
+.wake {
+  fill: none;
+  stroke: #fff4d4;
+  stroke-width: 7px;
+  opacity: 0.8;
+}
+.trail {
+  fill: none;
+  stroke: #a05b05;
+  stroke-width: 3.1px;
+  stroke-linecap: round;
+  stroke-dasharray: 1 7;
+  filter: drop-shadow(0 0 2px white);
+}
+.beacon {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  transition:
+    left 0.65s,
+    top 0.65s;
+  pointer-events: none;
+  color: #a36206;
+  filter: drop-shadow(0 0 3px #ffeac6);
+  view-transition-name: north-star;
+}
+.beacon svg {
+  stroke: #ad690d;
+  stroke-width: 2;
+  width: clamp(34px, 3.2vw, 65px);
+  height: auto;
+}
+.zoom {
+  position: absolute;
+  bottom: 4%;
+  right: 2.5vw;
+  display: flex;
+}
+.zoom button {
+  width: 44px;
+  height: 44px;
+  font-size: 32px;
+  line-height: 1;
+  background: #fcf5e9dc;
+}
+.zoom button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.register {
+  width: 21.5%;
+  top: 32%;
+  font-weight: 600;
+}
+.entry {
+  border-top: 1px solid #5e6b73;
+}
+.entry:last-child {
+  border-bottom: 1px solid #5e6b73;
+}
+.select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #36526c;
+  font-size: clamp(22px, min(2.4vw, 4.4svh), 54px);
+  line-height: 1.1;
+  padding: 2svh 0;
+}
+.select[aria-expanded='false']::after {
+  content: '→';
+  font-size: 0.82em;
+}
+.select[aria-expanded='false'] + .caption {
+  display: none;
+}
+.select[aria-expanded='true'] {
+  justify-content: flex-start;
+  gap: 0.32em;
+  color: var(--ink);
+  font-size: clamp(30px, min(3.45vw, 6svh), 88px);
+  letter-spacing: 0.005em;
+  padding: 2svh 0 0.4svh;
+}
+.select[aria-expanded='true']::before {
+  content: '✶';
+  color: var(--brass);
+  font-size: 0.68em;
+}
+.caption {
+  margin: 0 0 4svh 11.5%;
+  font-size: clamp(15px, 1.33vw, 27px);
+}
+.caption p {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  margin-bottom: 1.3svh;
+  line-height: 1.48;
+}
+.repo {
+  font: 400 0.78em var(--font-sans);
+  color: #38526b;
+  margin-left: 1.3em;
+  display: inline-block;
+}
+.rule {
+  border-bottom: 1.5px solid;
+  padding-bottom: 0.16em;
+  letter-spacing: 0.04em;
+}
+.parchment a:hover,
+.zoom button:enabled:hover {
+  color: var(--brass);
+}
+.chart-links {
+  bottom: 5%;
+  display: flex;
+  align-items: center;
+  gap: 3vw;
+  font-size: clamp(16px, 1.32vw, 28px);
+  font-weight: bold;
+}
+.rising img,
+.rising .ports,
+.rising .dial {
+  animation: print 1.12s both;
+}
+@keyframes print {
+  0%,
+  50% {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rising .ascent {
+    animation: lift 1.15s both;
+  }
+  @keyframes lift {
+    0% {
+      filter: drop-shadow(0 8px 10px #00324c96);
+    }
+    to {
+      filter: none;
+    }
+  }
+}
+.ascent {
+  pointer-events: none;
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .atlas {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    height: auto;
+    min-height: calc(100svh - var(--mast));
+    padding: 1.6svh 0 3svh;
+  }
+  .cartouche,
+  .register,
+  .chart,
+  .chart-links {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    left: 0;
+    width: 88%;
+    margin: 0 auto;
+  }
+  .cartouche p,
+  .island-name {
+    display: none;
+  }
+  .cartouche h1,
+  :lang(en) .cartouche h1 {
+    margin: 0;
+    font-size: clamp(36px, 10.5vw, 62px);
+  }
+  .compass {
+    top: 1.8svh;
+  }
+  .chart {
+    width: 100%;
+    height: min(91vw, 45svh);
+    flex: none;
+  }
+  .map {
+    top: -2%;
+    height: 104%;
+    width: min(100%, 52svh);
+    left: max(0px, 50% - 26svh);
+  }
+  .ports text {
+    font-size: 46px;
+  }
+  .wake {
+    stroke-width: 12;
+  }
+  .trail {
+    stroke-width: 6;
+    stroke-dasharray: 1 13;
+  }
+  .zoom {
+    bottom: 0;
+    right: 2vw;
+  }
+  .zoom button {
+    font-size: 26px;
+  }
+  .select {
+    font-size: clamp(24px, 6.9vw, 34px);
+    padding: 1.35svh 0;
+  }
+  .select[aria-expanded='true'] {
+    font-size: clamp(31px, 8.5vw, 42px);
+    padding: 1svh 0 0.2svh;
+  }
+  .caption {
+    margin: 0 0 2.5svh 8%;
+    font-size: 16px;
+  }
+  .caption p {
+    margin-bottom: 0.5svh;
+  }
+  .entry:first-child {
+    border: none;
+  }
+  .chart-links {
+    margin-top: 2svh;
+    justify-content: space-between;
+    font-size: 17px;
+  }
+}
+
+.approach .map {
+  animation: prepare 1.4s both;
+}
+@keyframes prepare {
+  0%,
+  84% {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.approach::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #fcf5e9 10%, transparent 50%),
+    url('/atlas/ridge.webp') center/cover;
+  opacity: 0.35;
+  pointer-events: none;
+}

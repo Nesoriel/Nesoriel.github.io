@@ -1,156 +1,87 @@
 ---
 import NoteListItem from '../components/NoteListItem.astro';
-import ActivityStrip from '../components/ActivityStrip.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import Wordmark from '../components/atlas/Wordmark.astro';
 import { localizedPath, type Locale } from '../config/site';
 import { getUi } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPublicProjects, getPublishedNotes } from '../lib/content';
-import { formatPulseDate, getLatestPulse, getPulseActivityStrip, localizePulseSummary } from '../lib/pulse';
-
+import { chartProjects } from '../lib/atlas/islands';
+import { getLatestPulse } from '../lib/pulse';
+import '../styles/sea.css';
 interface Props {
   locale: Locale;
 }
-
 const { locale } = Astro.props;
-const t = getUi(locale);
-const projects = await getPublicProjects(locale);
-const notes = await getPublishedNotes(locale);
-const featuredProjects = projects.filter((project) => project.data.featured).slice(0, 3);
-const recentNotes = notes.slice(0, 3);
-const latestPulse = getLatestPulse();
-const pulseStrip = getPulseActivityStrip(7);
+const t = getUi(locale),
+  cn = locale === 'zh-cn';
+const projects = chartProjects(await getPublicProjects(locale));
+const notes = (await getPublishedNotes(locale)).slice(0, 3);
+const latest = getLatestPulse();
 ---
 
-<BaseLayout locale={locale} title={t.home.title} description={t.home.description} canonicalPath="/">
-  <section class="mx-auto grid w-full max-w-7xl gap-12 px-5 pb-16 pt-20 sm:px-6 md:pt-28 lg:grid-cols-[0.92fr_1.08fr] lg:items-center lg:px-8">
-    <div class="animate-reveal">
-      <p class="mb-5 text-sm font-medium uppercase tracking-[0.22em] text-site-accent">{t.home.eyebrow}</p>
-      <h1 class="max-w-5xl text-5xl font-semibold tracking-[-0.045em] sm:text-6xl lg:text-7xl">{t.home.heading}</h1>
-      <p class="mt-7 max-w-2xl text-lg leading-8 text-site-muted">{t.home.lead}</p>
-      <div class="mt-9 flex flex-wrap gap-3">
-        <a class="focus-ring rounded-md bg-site px-5 py-3 text-sm font-medium text-site-bg transition hover:opacity-90" href={localizedPath(locale, '/projects/')}>{t.home.primaryCta}</a>
-        <a class="focus-ring rounded-md border border-site-border px-5 py-3 text-sm text-site-muted transition hover:border-site-border-strong hover:text-site" href={localizedPath(locale, '/notes/')}>{t.home.secondaryCta}</a>
-      </div>
-      <dl class="mt-12 grid max-w-2xl grid-cols-2 gap-x-8 gap-y-6 border-t border-site-border pt-8 sm:grid-cols-4">
-        <div>
-          <dt class="text-xs uppercase tracking-[0.18em] text-site-subtle">{t.home.metrics.projects}</dt>
-          <dd class="mt-2 text-2xl font-semibold">{projects.length}</dd>
-        </div>
-        <div>
-          <dt class="text-xs uppercase tracking-[0.18em] text-site-subtle">{t.home.metrics.notes}</dt>
-          <dd class="mt-2 text-2xl font-semibold">{notes.length}</dd>
-        </div>
-        <div>
-          <dt class="text-xs uppercase tracking-[0.18em] text-site-subtle">{t.home.metrics.output}</dt>
-          <dd class="mt-2 text-2xl font-semibold">Static</dd>
-        </div>
-        <div>
-          <dt class="text-xs uppercase tracking-[0.18em] text-site-subtle">{t.home.metrics.domains}</dt>
-          <dd class="mt-2 text-2xl font-semibold">2</dd>
-        </div>
-      </dl>
-    </div>
-
-    <figure class="animate-reveal relative [animation-delay:120ms]">
-      <div class="absolute inset-x-8 -top-4 h-px bg-gradient-to-r from-transparent via-site-accent/70 to-transparent"></div>
-      <img
-        class="aspect-[16/10] w-full rounded-lg border border-site-border object-cover shadow-[0_24px_80px_hsl(220_40%_2%/0.42)]"
-        src="/assets/nesoriel-lab-map.webp"
-        alt={t.home.visualAlt}
-        width="1400"
-        height="896"
-        loading="eager"
-        decoding="async"
-      />
-    </figure>
-  </section>
-
-  <section class="mx-auto w-full max-w-7xl px-5 py-16 sm:px-6 lg:px-8">
-    <div class="grid gap-8 rounded-lg border border-site-border bg-site-bg-soft/55 p-6 md:p-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
-      <div>
-        <p class="text-sm uppercase tracking-[0.22em] text-site-accent">{t.home.pulseEyebrow}</p>
-        <h2 class="mt-4 max-w-3xl text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">{t.home.pulseTitle}</h2>
-        <p class="mt-5 max-w-2xl text-base leading-8 text-site-muted">{t.home.pulseDescription}</p>
-        <a class="focus-ring mt-7 inline-flex rounded-md border border-site-border px-4 py-2.5 text-sm text-site-muted transition hover:border-site-border-strong hover:text-site" href={localizedPath(locale, '/pulse/')}>{t.home.pulseLink} →</a>
-      </div>
-      {latestPulse && (
-        <article class="rounded-lg border border-site-border bg-site-bg p-5">
-          <div class="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <p class="text-xs uppercase tracking-[0.18em] text-site-subtle">{formatPulseDate(latestPulse.date, locale)}</p>
-              <h3 class="mt-2 text-xl font-semibold tracking-[-0.03em]">{t.pulse.latestLabel}</h3>
-            </div>
-            <a class="text-sm text-site-muted hover:text-site" href={localizedPath(locale, `/pulse/${latestPulse.date}/`)}>{t.pulse.detailTitle} →</a>
-          </div>
-          <p class="mt-5 text-sm leading-7 text-site-muted">{localizePulseSummary(latestPulse, locale)}</p>
-          <dl class="mt-6 grid grid-cols-3 gap-3 text-sm">
-            <div class="rounded-xl border border-site-border bg-site-bg-muted/35 p-3"><dt class="text-site-subtle">{t.pulse.metrics.commits}</dt><dd class="mt-1 text-2xl font-semibold">{latestPulse.metrics.commits}</dd></div>
-            <div class="rounded-xl border border-site-border bg-site-bg-muted/35 p-3"><dt class="text-site-subtle">{t.pulse.metrics.pullRequests}</dt><dd class="mt-1 text-2xl font-semibold">{latestPulse.metrics.pullRequests}</dd></div>
-            <div class="rounded-xl border border-site-border bg-site-bg-muted/35 p-3"><dt class="text-site-subtle">{t.pulse.metrics.activeRepositories}</dt><dd class="mt-1 text-2xl font-semibold">{latestPulse.metrics.activeRepositories}</dd></div>
-          </dl>
-          <div class="mt-5"><ActivityStrip locale={locale} items={pulseStrip} title={t.pulse.stripTitle} description={t.pulse.stripDescription} dayLabel={t.pulse.stripDayLabel} compact /></div>
-        </article>
-      )}
+<BaseLayout locale={locale} title={t.home.title} canonicalPath="/">
+  <section class="sea">
+    <img id="seascape" fetchpriority="high" src="/atlas/sea.webp" alt="" />
+    <canvas class="tide" aria-hidden="true"></canvas>
+    <svg class="sextant" viewBox="-800 0 1600 540" preserveAspectRatio="none" aria-hidden="true">
+      <g stroke="#edb352" fill="none">
+        <circle cy="804" r="790" stroke-width=".85"></circle>
+        {
+          Array.from({ length: 23 }, (_, i) => (
+            <path
+              d={i === 11 ? 'M0 4v24' : i % 2 ? 'M0 9v13' : 'M0 14v7'}
+              stroke-width={i === 11 ? 2 : 1.35}
+              transform={`rotate(${(i - 11) * 6.5} 0 804)`}
+            />
+          ))
+        }
+      </g>
+    </svg>
+    <h1><Wordmark /></h1>
+    <p class="subtitle">
+      <span class="wide">{cn ? '为 Linux 做运维与诊断工具' : 'Linux operations and diagnostics'}</span><span
+        class="narrow">{t.header.labLabel}</span>
+    </p>
+    <div class="shore">
+      <a class="explore" href={localizedPath(locale, '/projects/')}
+        >{cn ? '探索项目' : 'Explore projects'} ↘</a
+      >
+      <nav aria-label={t.projects.title}>
+        {
+          projects.map(({ slug, title }, i) => (
+            <a href={localizedPath(locale, `/projects/${slug}/`)}>
+              <span>0{i + 1}</span>
+              {title} ↗
+            </a>
+          ))
+        }
+      </nav>
     </div>
   </section>
-
-  <section class="mx-auto w-full max-w-7xl px-5 py-16 sm:px-6 lg:px-8">
-    <div class="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
-      <div>
-        <p class="text-sm uppercase tracking-[0.22em] text-site-accent">{t.home.focusEyebrow}</p>
-        <h2 class="mt-4 max-w-3xl text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">{t.home.focusTitle}</h2>
-        <p class="mt-5 max-w-2xl text-base leading-8 text-site-muted">{t.home.focusDescription}</p>
-      </div>
-      <div class="grid gap-4 md:grid-cols-3">
-        {t.home.focusItems.map(([title, text]) => (
-          <article class="surface-card rounded-lg p-5">
-            <h3 class="text-lg font-semibold tracking-[-0.02em]">{title}</h3>
-            <p class="mt-4 text-sm leading-7 text-site-muted">{text}</p>
-          </article>
-        ))}
-      </div>
+  <section class="mx-auto max-w-6xl px-6 py-16">
+    <div class="mb-8 flex flex-wrap items-baseline justify-between gap-4">
+      <h2 class="text-3xl">{t.home.notesTitle}</h2>
+      {
+        latest && (
+          <a class="text-site-accent" href={localizedPath(locale, '/pulse/')}>
+            Pulse · {latest.date} ↗
+          </a>
+        )
+      }
     </div>
-  </section>
-
-  <section class="mx-auto w-full max-w-7xl px-5 py-16 sm:px-6 lg:px-8">
-    <div class="mb-8 flex items-end justify-between gap-6">
-      <div>
-        <p class="text-sm uppercase tracking-[0.22em] text-site-accent">{t.home.projectsEyebrow}</p>
-        <h2 class="mt-3 text-3xl font-semibold tracking-[-0.035em]">{t.home.projectsTitle}</h2>
-      </div>
-      <a class="text-sm text-site-muted hover:text-site" href={localizedPath(locale, '/projects/')}>{t.home.projectsLink}</a>
-    </div>
-    <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-      {featuredProjects.map((project) => <ProjectCard project={project} locale={locale} />)}
-    </div>
-  </section>
-
-  <section class="mx-auto w-full max-w-7xl px-5 py-16 sm:px-6 lg:px-8">
-    <div class="mb-6 flex items-end justify-between gap-6">
-      <div>
-        <p class="text-sm uppercase tracking-[0.22em] text-site-accent">{t.home.notesEyebrow}</p>
-        <h2 class="mt-3 text-3xl font-semibold tracking-[-0.035em]">{t.home.notesTitle}</h2>
-      </div>
-      <a class="text-sm text-site-muted hover:text-site" href={localizedPath(locale, '/notes/')}>{t.home.notesLink}</a>
-    </div>
-    <div class="grid gap-5">
-      {recentNotes.map((note) => <NoteListItem note={note} locale={locale} />)}
-    </div>
-  </section>
-
-  <section class="mx-auto w-full max-w-7xl px-5 pb-24 pt-16 sm:px-6 lg:px-8">
-    <div class="border-y border-site-border py-12">
-      <p class="text-sm uppercase tracking-[0.22em] text-site-accent">{t.home.operatingEyebrow}</p>
-      <h2 class="mt-4 max-w-4xl text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">{t.home.operatingTitle}</h2>
-      <div class="mt-9 grid gap-4 md:grid-cols-3">
-        {t.home.operatingItems.map(([title, text]) => (
-          <article class="rounded-lg border border-site-border bg-site-bg-soft/55 p-5">
-            <h3 class="text-lg font-semibold tracking-[-0.02em]">{title}</h3>
-            <p class="mt-4 text-sm leading-7 text-site-muted">{text}</p>
-          </article>
-        ))}
-      </div>
-    </div>
+    {notes.map((note) => <NoteListItem note={note} locale={locale} />)}
   </section>
 </BaseLayout>
+<script>
+  const sea = document.querySelector<HTMLImageElement>('#seascape')!;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!motion.matches && navigator.hardwareConcurrency > 2) {
+    sea
+      .decode()
+      .then(() => import('../lib/atlas/tide'))
+      .then(({ start }) => start(sea, motion))
+      .catch(() => {
+        /* Keep the static seascape. */
+      });
+  }
+</script>

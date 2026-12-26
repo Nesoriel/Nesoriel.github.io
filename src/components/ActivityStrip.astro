@@ -4,6 +4,7 @@ import { localizedPath, type Locale } from '../config/site';
 interface StripItem {
   date: string;
   count: number;
+  href?: string;
 }
 
 interface Props {
@@ -37,25 +38,25 @@ const intensityClass = (count: number) => {
 
   <div class:list={[compact ? 'mt-4' : 'mt-6', 'grid grid-cols-7 gap-2 sm:gap-3']}>
     {items.map((item) => {
-      const href = item.count > 0 ? localizedPath(locale, `/pulse/${item.date}/`) : undefined;
+      const href = item.href ? localizedPath(locale,item.href) : undefined;
 
       return href ? (
         <a
           href={href}
           class:list={[
             'focus-ring flex flex-col justify-between rounded-xl border transition hover:-translate-y-0.5 hover:border-site-border-strong',
-            compact ? 'min-h-16 p-2' : 'min-h-24 p-3',
+            compact ? 'min-h-16 p-2' : 'min-h-20 p-1 text-center sm:p-3',
             intensityClass(item.count),
           ]}
           aria-label={`${item.date}: ${item.count} ${dayLabel}`}
         >
           <span class="text-[0.7rem] uppercase tracking-[0.14em]">{item.date.slice(5)}</span>
-          <span class="text-lg font-semibold tracking-[-0.03em]">{item.count}</span>
+          <span class="text-lg font-semibold tracking-[-0.03em]">{item.href ? item.count : '–'}</span>
         </a>
       ) : (
-        <div class:list={['flex flex-col justify-between rounded-xl border', compact ? 'min-h-16 p-2' : 'min-h-24 p-3', intensityClass(item.count)]} aria-label={`${item.date}: ${item.count} ${dayLabel}`}>
+        <div class:list={['flex flex-col justify-between rounded-xl border', compact ? 'min-h-16 p-2' : 'min-h-20 p-1 text-center sm:p-3', intensityClass(item.count)]} aria-label={`${item.date}: ${item.count} ${dayLabel}`}>
           <span class="text-[0.7rem] uppercase tracking-[0.14em]">{item.date.slice(5)}</span>
-          <span class="text-lg font-semibold tracking-[-0.03em]">{item.count}</span>
+          <span class="text-lg font-semibold tracking-[-0.03em]">{item.href ? item.count : '–'}</span>
         </div>
       );
     })}

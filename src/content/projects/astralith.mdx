@@ -1,0 +1,22 @@
+---
+locale: zh-cn
+translationKey: astralith
+title: Astralith
+slug: astralith
+description: Linux 主机自动化运维
+longDescription: 在一个控制台里管理小规模 Linux 主机、执行任务并核对部署差异。
+status: active
+featured: true
+tags: [Linux, Automation, GitOps]
+techStack: [FastAPI, Ansible Runner, SQLite, Celery, APScheduler, Vue 3]
+repoUrl: https://github.com/Nesoriel/astralith
+visibility: public
+---
+
+## 从主机到仓库
+
+在控制台登记主机后，可以手动运行任务，也可以设置执行时间。任务记录保留执行结果，便于排查失败原因。
+
+## GitOps
+
+从 v1.0.0 开始，可以同步 Git 仓库，把期望配置与主机现状对照，再预览策略与 Docker Compose 变更。

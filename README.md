@@ -9,6 +9,15 @@ Nesoriel 是一个基于 **Astro + TypeScript + Tailwind CSS + MDX** 构建的�
 
 ---
 
+## 群岛之光
+
+圆弧、金星和群岛延续组织头像的视觉意象。首页的夜海与项目页的象牙色海图保留固定画面配色，正文、目录、菜单与页脚跟随深色、浅色或系统主题。海图航线连接本期精选，组织的其他项目保留在 `/projects/#directory`。
+
+- 三岛按 Astralith、Vardiel、Vigilia 排列。修改精选时同步维护 `src/lib/atlas/islands.ts`、双语项目条目和 `Atlas.astro` 的锚点。`public/atlas/chart.webp` 与 `src/data/coasts.json` 使用同一套 1254 × 1254 坐标，海岸采用绝对 M/L/Z 路径。`relief.ts` 中的山脊点记录横坐标、纵坐标和相对高度。
+- 正常构建只读取 `src/data/astralith.json`。要刷新，先运行 `pnpm collect:releases` 并检查差异。脚本匿名分页读取 [GitHub Releases](https://github.com/Nesoriel/astralith/releases)，排除草稿和预发布，按 UTC 时间从早到晚生成地层。为新标签在 `Strata.astro` 补充核验过的中英摘要。缺少译文时使用发布标题或原文入口。
+- `/projects/#vardiel` 和 `/projects/astralith/#v1.0.0` 可直接分享。方向键切换岛屿与版本，时间轴支持拖动及 Home / End。无 WebGL 时保留 SVG 地层，无脚本时可沿锚点浏览完整发布列表。减少动态效果时跳过海浪和镜头。菜单可暂停海浪。
+- 维护时核对双域构建、语言链接、手机触控、禁用脚本的导航和原始发布地址。旧 LWE、Proxio 页面仅作历史索引，确认归属与项目用途后再补仓库链接。
+
 ## 1. 项目目标
 
 本项目用于维护 Nesoriel 的官方静态网站，目标包括：
@@ -71,7 +80,7 @@ scripts/
   pulse-repositories.mjs # Pulse 跟踪仓库清单
 .github/
   workflows/
-    collect-pulse.yml    # 定时/手动更新 Pulse 数据
+    collect-pulse.yml    # 已注释停用的 Pulse 工作流
 ```
 
 推荐页面能力：
@@ -410,7 +419,9 @@ Pulse 的更新应通过自动化流程完成，而不是手工逐条编辑。
 - 仓库清单：`scripts/pulse-repositories.mjs`
 - 可选配置：`src/config/pulse.ts`
 
-### 10.2 GitHub Actions 工作流
+### 10.2 采集状态
+
+2026-07-29 的提交 `06cd70e` 已注释整个采集工作流。当前没有定时或手动触发器。历史报告按 UTC 日期显示。按需执行 `pnpm collect:pulse` 会写入当日和 `latest.json` 两份快照，提交前请审阅差异。仓库返回 404 时采集会失败，避免把无法访问的项目算作零活动。
 
 工作流文件：
 
@@ -418,7 +429,7 @@ Pulse 的更新应通过自动化流程完成，而不是手工逐条编辑。
 .github/workflows/collect-pulse.yml
 ```
 
-要求：
+将来如决定恢复，应满足以下条件。
 
 - 支持定时触发：`schedule`
 - 支持手动触发：`workflow_dispatch`
@@ -706,7 +717,7 @@ pnpm build:edgeone
 - `pnpm build:edgeone` 成功
 - `dist` 为静态产物
 - GitHub Pages 工作流存在且配置正确
-- Pulse 采集工作流存在且配置正确
+- Pulse 存档日期和采集状态与仓库实际配置一致
 - EdgeOne Pages 设置文档保持准确
 - 项目集合、Notes 与 Pulse 数据工作正常
 - `/`、`/en/`、`/zh-cn/` 的默认语言与显式语言符合预期

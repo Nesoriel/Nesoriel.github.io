@@ -1,0 +1,167 @@
+.sea {
+  position: relative;
+  isolation: isolate;
+  height: max(620px, 100svh);
+  overflow: hidden;
+  background: #00172b;
+  color: #fff3df;
+  letter-spacing: 0.06em;
+}
+#seascape,
+.tide,
+.sextant {
+  max-width: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+.tide {
+  top: auto;
+  height: 38%;
+}
+.sextant {
+  top: 5%;
+  height: 54%;
+  mask-image: linear-gradient(black 60%, transparent);
+}
+.sea h1 {
+  position: absolute;
+  top: 21%;
+  width: min(50%, 84svh);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.sea .lodestar {
+  view-transition-name: north-star;
+  color: #ffca53;
+  filter: drop-shadow(0 0 7px #ffbd37) drop-shadow(0 0 16px #ffb734a1);
+}
+.sea .lodestar::after {
+  content: '';
+  position: absolute;
+  inset: 42%;
+  background: #ffffde;
+  box-shadow: 0 0 10px #ffe190;
+  border-radius: 50%;
+}
+.subtitle {
+  position: absolute;
+  top: 39%;
+  width: 100%;
+  text-align: center;
+  font-size: clamp(18px, min(1.94vw, 3.25svh), 50px);
+  letter-spacing: 0.24em;
+  text-shadow: 0 1px 10px #00131e;
+}
+.shore {
+  position: absolute;
+  bottom: 4%;
+  left: 3.8%;
+  width: 92.4%;
+  text-shadow: 0 1px 6px #001426;
+}
+.explore {
+  display: inline-block;
+  padding-bottom: 0.12em;
+  border-bottom: 2px solid;
+  margin-bottom: 6.3svh;
+  font-size: clamp(24px, 2.1vw, 40px);
+  letter-spacing: 0.13em;
+}
+.shore nav {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid;
+  font-size: clamp(18px, 1.75vw, 34px);
+}
+.shore nav a {
+  padding: 1.1svh 0.3vw;
+}
+.shore nav span {
+  margin-right: 2.1vw;
+}
+.shore a:is(:hover, :focus-visible) {
+  color: #ffd379;
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .sea {
+    background: #001628;
+  }
+  #seascape {
+    width: 174%;
+    left: -37%;
+    height: 77%;
+    top: 1.5%;
+    mask-image: linear-gradient(transparent, black 12% 62%, transparent 69%);
+  }
+  .sea::before {
+    content: '';
+    position: absolute;
+    inset: 49% 0 auto;
+    z-index: -2;
+    height: 38%;
+    background: url('/atlas/sea.webp') center bottom/174% 263.16% no-repeat;
+  }
+  .tide {
+    top: 49%;
+    height: 38%;
+  }
+  .sea::after {
+    content: '';
+    position: absolute;
+    inset: 65% 0 0;
+    z-index: -1;
+    background:
+      linear-gradient(transparent, #001628 59%, #001628e8 80%, #00162891),
+      url('/atlas/sea.webp') 8% bottom/340% 395% no-repeat;
+    mask-image: linear-gradient(transparent 20%, black 61%);
+  }
+  .sea h1 {
+    top: 20%;
+    width: min(84%, 58svh);
+  }
+  .subtitle {
+    top: 30.5%;
+    font-size: clamp(15px, 4.5vw, 23px);
+    letter-spacing: 0.28em;
+  }
+  :lang(zh-CN) .subtitle {
+    letter-spacing: 0.82em;
+    text-indent: 0.82em;
+  }
+  .sextant {
+    top: 10%;
+    width: 161%;
+    left: -30.5%;
+    height: 25%;
+  }
+  .shore {
+    bottom: 4.4%;
+    left: 9%;
+    width: 82%;
+  }
+  .explore {
+    font-size: clamp(22px, 6.4vw, 30px);
+    margin-bottom: 1.5svh;
+  }
+  .shore nav {
+    display: block;
+    border: 0;
+    line-height: 1.4;
+    font-size: clamp(19px, 5.25vw, 24px);
+    letter-spacing: 0.08em;
+  }
+  .shore nav a {
+    display: block;
+    padding: 1.6svh 0;
+  }
+  .shore nav a + a {
+    border-top: 1px solid;
+  }
+  .shore nav span {
+    margin-right: 7vw;
+  }
+}

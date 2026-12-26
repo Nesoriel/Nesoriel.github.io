@@ -1,0 +1,125 @@
+---
+import { localizedPath, type Locale } from '../../config/site';
+import { chartProjects } from '../../lib/atlas/islands';
+import type { ProjectEntry } from '../../lib/content';
+import coasts from '../../data/coasts.json';
+import Star from './Star.astro';
+import Dial from './Dial.astro';
+import '../../styles/chart.css';
+interface Props {
+  locale: Locale;
+  projects: ProjectEntry[];
+}
+const { locale, projects } = Astro.props,
+  cn = locale === 'zh-cn';
+const marks = [
+  [931, 335],
+  [1078, 877],
+  [406, 988],
+];
+const featured = chartProjects(projects).map((data, i) => ({
+  ...data,
+  x: marks[i][0],
+  y: marks[i][1],
+  href: localizedPath(locale, `/projects/${data.slug}/`),
+}));
+---
+
+<section class="atlas parchment">
+  <script is:inline>
+    if (
+      document.referrer &&
+      new URL(document.referrer).origin === location.origin &&
+      /^\/(en\/|zh-cn\/)?$/.test(new URL(document.referrer).pathname) &&
+      performance.getEntriesByType('navigation')[0]?.type === 'navigate' &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      navigator.hardwareConcurrency > 2
+    ) {
+      document.currentScript.parentElement.classList.add('approach');
+    }
+  </script>
+  <div class="cartouche">
+    <p>{cn ? 'Project Atlas' : 'Nesoriel'}</p>
+    <h1>{cn ? '项目海图' : 'Project Atlas'}</h1>
+  </div>
+  <div class="compass"><Star /></div>
+  <div class="chart">
+    <div class="map">
+      <img src="/atlas/chart.webp" alt="" id="engraving" fetchpriority="high" />
+      <Dial />
+      <canvas class="ascent" aria-hidden="true"></canvas>
+      <svg
+        viewBox="0 0 1254 1254"
+        preserveAspectRatio="none"
+        class="ports"
+        role="group"
+        aria-label={cn ? '选择岛屿' : 'Select an island'}
+      >
+        <path
+          class="wake"
+          d="M931 335 C1115 552 805 626 958 764 Q1050 810 1078 877 C1043 1010 892 1046 790 993 S567 1062 406 988"
+        ></path>
+        <path
+          class="trail"
+          d="M931 335 C1115 552 805 626 958 764 Q1050 810 1078 877 C1043 1010 892 1046 790 993 S567 1062 406 988"
+        ></path>
+        {
+          featured.map(({ x, y, slug, title, href }, i) => (
+            <a data-island={slug} href={href} aria-label={title} aria-current={i === 0 ? 'true' : undefined}>
+              <path class="coast" d={coasts[i]} />
+              <g transform={`translate(${x},${y}) scale(1 1.25)`}>
+                <circle r="8" stroke-width="3" fill="#fff6e9" stroke="#985604" />
+                <path
+                  d={i === 2 ? 'M10 0l44 29h18' : i === 1 ? 'M9 -6l31 -33h10' : 'M9 -6l35 -30h18'}
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <text x={i === 2 ? 76 : i === 1 ? 52 : 67} y={i === 2 ? 39 : -30} text-anchor="start">
+                  0{i + 1}
+                  <tspan class="island-name" x={i === 1 ? 30 : undefined} dy={i === 1 ? 28 : 0}>
+                    {' '}
+                    {title}
+                  </tspan>
+                </text>
+              </g>
+            </a>
+          ))
+        }
+      </svg>
+      <span class="beacon"><Star /></span>
+    </div>
+    <div class="zoom">
+      <button data-scale="-1" aria-label={cn ? '缩小' : 'Zoom out'} disabled>−</button>
+      <button data-scale="1" aria-label={cn ? '放大' : 'Zoom in'}>+</button>
+    </div>
+  </div>
+  <div class="register" aria-live="polite">
+    {
+      featured.map(({ title, description, slug, href, repoUrl, x, y }, i) => (
+        <div class="entry" data-port={slug} data-x={x} data-y={y}>
+          <a class="select" href={href} aria-expanded={i === 0}>
+            {title}
+          </a>
+          <div class="caption">
+            <p>{description}</p>
+            <a class="rule" href={href}>
+              {cn ? '查看项目' : 'View project'} ↗
+            </a>
+            <a class="repo" href={repoUrl}>
+              GitHub ↗
+            </a>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  <nav class="chart-links">
+    <a href={localizedPath(locale, '/')}>← {cn ? '返回海面' : 'Back to sea'}</a>
+    <a href="#directory">{cn ? '完整目录' : 'Directory'} ↓</a>
+  </nav>
+</section>
+<script>
+  import { setupChart } from '../../lib/atlas/chart';
+  setupChart();
+</script>

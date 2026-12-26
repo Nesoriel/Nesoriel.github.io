@@ -1,8 +1,8 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
-  --font-sans: "Inter", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  --font-sans: 'Inter', 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
   --color-site: hsl(var(--color-text));
   --color-site-muted: hsl(var(--color-text-muted));
   --color-site-subtle: hsl(var(--color-text-subtle));
@@ -17,35 +17,42 @@
 
 :root {
   color-scheme: dark;
-  --color-bg: 228 18% 6%;
-  --color-bg-soft: 228 16% 9%;
-  --color-bg-muted: 226 14% 13%;
-  --color-text: 220 18% 94%;
-  --color-text-muted: 222 10% 69%;
-  --color-text-subtle: 222 8% 50%;
-  --color-border: 226 12% 20%;
-  --color-border-strong: 226 12% 34%;
-  --color-accent: 244 62% 68%;
-  --color-cyan: 188 58% 58%;
+  --color-bg: 208 82% 8%;
+  --color-bg-soft: 204 66% 12%;
+  --color-bg-muted: 200 50% 18%;
+  --color-text: 38 78% 93%;
+  --color-text-muted: 190 23% 78%;
+  --color-text-subtle: 188 17% 67%;
+  --color-border: 199 36% 27%;
+  --color-border-strong: 188 23% 48%;
+  --color-accent: 39 83% 68%;
+  --color-cyan: 175 49% 68%;
+  --serif: Georgia, 'Times New Roman', 'Songti SC', SimSun, 'Noto Serif CJK SC', serif;
+  --mast: clamp(62px, 6.9svh, 82px);
+  --edge: 3.3vw;
 }
-
 html.light {
   color-scheme: light;
-  --color-bg: 225 34% 98%;
-  --color-bg-soft: 225 24% 95%;
-  --color-bg-muted: 224 18% 91%;
-  --color-text: 224 26% 10%;
-  --color-text-muted: 224 12% 38%;
-  --color-text-subtle: 224 10% 52%;
-  --color-border: 224 18% 84%;
-  --color-border-strong: 224 18% 72%;
-  --color-accent: 244 56% 52%;
-  --color-cyan: 188 58% 34%;
+  --color-bg: 38 77% 96%;
+  --color-bg-soft: 38 65% 93%;
+  --color-bg-muted: 37 43% 87%;
+  --color-text: 211 78% 12%;
+  --color-text-muted: 207 32% 29%;
+  --color-text-subtle: 207 20% 37%;
+  --color-border: 35 25% 72%;
+  --color-border-strong: 35 27% 49%;
+  --color-accent: 34 97% 29%;
+  --color-cyan: 178 80% 24%;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
-html { scroll-behavior: smooth; background: hsl(var(--color-bg)); }
+html {
+  scroll-behavior: smooth;
+  background: hsl(var(--color-bg));
+}
 
 body {
   margin: 0;
@@ -57,9 +64,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-a { color: inherit; text-decoration: none; }
-
-::selection { background: hsl(var(--color-accent) / 0.28); }
+::selection {
+  background: hsl(var(--color-accent) / 0.28);
+}
 
 .focus-ring {
   @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-accent focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg;
@@ -80,27 +87,76 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: -0.025em;
 }
 
-.prose-content h2 { @apply mt-12 mb-4 text-2xl font-semibold; }
-.prose-content h3 { @apply mt-9 mb-3 text-xl font-semibold; }
-.prose-content p { @apply my-5; }
-.prose-content a { @apply text-site-cyan underline decoration-site-cyan/30 underline-offset-4 transition hover:decoration-site-cyan; }
-.prose-content ul, .prose-content ol { @apply my-5 pl-6; }
-.prose-content li { @apply my-2; }
-.prose-content blockquote { @apply my-6 border-l border-site-accent/50 bg-site-bg-soft px-5 py-3 text-site; }
-.prose-content code:not(pre code) { @apply rounded-md border border-site-border bg-site-bg-muted px-1.5 py-0.5 font-mono text-sm text-site; }
-.prose-content pre { @apply my-6 overflow-x-auto rounded-lg border border-site-border bg-site-bg-soft p-5 text-sm; }
-.prose-content table { @apply my-6 w-full border-collapse text-sm; }
-.prose-content th, .prose-content td { @apply border border-site-border px-3 py-2; }
-.prose-content th { @apply bg-site-bg-soft text-site; }
-
-@keyframes reveal {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+.prose-content h2 {
+  @apply mt-12 mb-4 text-2xl font-semibold;
+}
+.prose-content h3 {
+  @apply mt-9 mb-3 text-xl font-semibold;
+}
+.prose-content p {
+  @apply my-5;
+}
+.prose-content a {
+  @apply text-site-cyan underline decoration-site-cyan/30 underline-offset-4 transition hover:decoration-site-cyan;
+}
+.prose-content ul,
+.prose-content ol {
+  @apply my-5 pl-6;
+}
+.prose-content li {
+  @apply my-2;
+}
+.prose-content blockquote {
+  @apply my-6 border-l border-site-accent/50 bg-site-bg-soft px-5 py-3 text-site;
+}
+.prose-content code:not(pre code) {
+  @apply rounded-md border border-site-border bg-site-bg-muted px-1.5 py-0.5 font-mono text-sm text-site;
+}
+.prose-content pre {
+  @apply my-6 overflow-x-auto rounded-lg border border-site-border bg-site-bg-soft p-5 text-sm;
+}
+.prose-content table {
+  @apply my-6 w-full border-collapse text-sm;
+}
+.prose-content th,
+.prose-content td {
+  @apply border border-site-border px-3 py-2;
+}
+.prose-content th {
+  @apply bg-site-bg-soft text-site;
 }
 
-.animate-reveal { animation: reveal 650ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-reveal {
+  animation: reveal 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+:where(main) :is(h1, h2, h3) {
+  letter-spacing: normal;
+}
+.prose-content {
+  overflow-wrap: anywhere;
 }

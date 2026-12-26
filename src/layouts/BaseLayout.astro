@@ -1,5 +1,5 @@
 ---
-import BackgroundTexture from '../components/BackgroundTexture.astro';
+import '../styles/navigation.css';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import {
@@ -31,17 +31,20 @@ const title = Astro.props.title ? `${Astro.props.title} · ${siteConfig.name}` :
 const description = Astro.props.description ?? t.siteDescription;
 const canonical = Astro.props.canonical ?? absoluteLocalizedUrl(locale, canonicalPath);
 const type = Astro.props.type ?? 'website';
-const ogImage = absoluteUrl('/assets/nesoriel-lab-map.webp');
+const ogImage = absoluteUrl('/atlas/share.jpg');
 ---
 
 <!doctype html>
 <html lang={localeConfig[locale].htmlLang} class="dark" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
+    <style is:inline>@view-transition { navigation: auto; }</style>
+    <noscript><style>.zoom,[data-theme-toggle]{display:none!important}</style></noscript>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script is:inline>
       (() => {
-        const stored = localStorage.getItem('theme') || 'dark';
+        let stored = 'dark';
+        try { stored = localStorage.getItem('theme') || stored; } catch {}
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         const resolved = stored === 'system' ? (prefersDark ? 'dark' : 'light') : stored;
         document.documentElement.classList.toggle('light', resolved === 'light');
@@ -49,6 +52,7 @@ const ogImage = absoluteUrl('/assets/nesoriel-lab-map.webp');
         document.documentElement.dataset.theme = stored;
       })();
     </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -68,15 +72,18 @@ const ogImage = absoluteUrl('/assets/nesoriel-lab-map.webp');
     <meta property="og:site_name" content={siteConfig.name} />
     <meta property="og:locale" content={localeConfig[locale].ogLocale} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.home.title + " · Nesoriel"} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
   </head>
   <body>
-    <BackgroundTexture />
+    <a class="skip" href="#main">{locale === 'en' ? 'Skip to content' : '跳至正文'}</a>
     <Header locale={locale} canonicalPath={canonicalPath} />
-    <main>
+    <main id="main">
       <slot />
     </main>
     <Footer locale={locale} />
