@@ -56,7 +56,7 @@ const atlas = localizedPath(locale, '/projects/');
     </svg>
     <h1><Wordmark /></h1>
     <p class="subtitle">
-      {cn ? '把走过的路，开源给后来者' : 'We share our code for those who follow.'}
+      {cn ? '群岛以光通信' : 'The islands speak in light.'}
     </p>
     <div class="landings" role="group" aria-label={cn ? '点亮项目航灯' : 'Light a project beacon'}>
       {
@@ -94,6 +94,8 @@ const atlas = localizedPath(locale, '/projects/');
         })
       }
       <span class="glint" aria-hidden="true"><Star /></span>
+      <span class="signal" aria-hidden="true"></span>
+      <span class="reflection" aria-hidden="true"></span>
     </div>
     <div class="shore">
       <p class="destination" role="status" aria-atomic="true">
@@ -176,6 +178,7 @@ const atlas = localizedPath(locale, '/projects/');
         function show(slug, write = true) {
           if (!lamps.some((a) => a.dataset.lamp === slug)) slug = '';
           if (write && sea.dataset.selected === slug) return;
+          if (sea.dataset.selected !== slug) sea.dispatchEvent(new Event('cancel-signal'));
           sea.dataset.selected = slug;
           progress.hash = slug ? slug + '-progress' : '';
           for (const link of links) link.hash = slug;
@@ -191,20 +194,24 @@ const atlas = localizedPath(locale, '/projects/');
         }
         lamps.forEach((lamp, i) => {
           const select = () => show(lamp.dataset.lamp);
+          const send = () => {
+            select();
+            sea.dispatchEvent(new CustomEvent('send-signal', { detail: i }));
+          };
           lamp.setAttribute('role', 'button');
           lamp.addEventListener('click', (e) => {
             if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
-            select();
+            send();
           });
           lamp.addEventListener('keydown', (e) => {
             if (e.key === ' ') {
               e.preventDefault();
-              select();
+              if (!e.repeat) send();
             }
           });
           numbers[i].hidden = false;
-          numbers[i].addEventListener('click', select);
+          numbers[i].addEventListener('click', send);
           names[i].addEventListener('focus', () => {
             if (names[i].matches(':focus-visible')) select();
           });
@@ -257,8 +264,10 @@ const atlas = localizedPath(locale, '/projects/');
   </div>
 </BaseLayout>
 <script>
+  import { installSignals } from '../lib/atlas/signals';
   const sea = document.querySelector<HTMLImageElement>('#seascape')!;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  installSignals(sea.parentElement!, motion);
   if (!motion.matches && navigator.hardwareConcurrency > 2) {
     sea
       .decode()

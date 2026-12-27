@@ -249,6 +249,50 @@
   place-items: center;
   filter: drop-shadow(0 0 3px #ffb22d);
 }
+.flame {
+  border-radius: 50%;
+}
+.signal,
+.reflection {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.signal {
+  width: clamp(7px, 0.68vw, 12px);
+  aspect-ratio: 1;
+  background: #fffde2;
+  border-radius: 50%;
+  box-shadow:
+    0 0 4px 2px #ffdf89,
+    0 0 12px 5px #ffac25,
+    0 0 26px 11px #ff9e294d;
+}
+.signal::before {
+  content: '';
+  position: absolute;
+  right: 50%;
+  top: 30%;
+  height: 40%;
+  width: clamp(35px, 7vw, 128px);
+  background: linear-gradient(90deg, transparent, #ffb333aa 55%, #fffbd1);
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+.reflection {
+  offset-rotate: 0deg;
+  width: clamp(34px, 5vw, 85px);
+  height: clamp(14px, 3svh, 34px);
+  transform: translateY(74%);
+  background:
+    linear-gradient(178deg, transparent 19%, #fff0ac 23%, transparent 28%),
+    repeating-linear-gradient(176deg, #ffd77d, #ffad3d66 1.5px, transparent 2px 4px);
+  mask-image: radial-gradient(ellipse at 50% 25%, black, transparent 68%);
+}
+.relaying :is(.charted, .glint) {
+  opacity: 0.18;
+}
 .flame svg,
 .glint svg {
   width: 100%;
@@ -408,6 +452,9 @@
   border-right: 1px solid #ffd177a8;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .sea:not(:has(.tide[hidden])) :is(.bearing, .glint) {
+    transition: opacity 0.35s;
+  }
   .sea:not(:has(.tide[hidden])) .flame,
   .sea:not(:has(.tide[hidden])) .lantern::before {
     transition:
