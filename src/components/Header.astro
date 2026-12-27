@@ -13,7 +13,9 @@ const { locale, canonicalPath: path } = Astro.props;
 const t = getUi(locale),
   home = path === '/',
   other = locale === 'en' ? 'zh-cn' : 'en';
-const links = t.nav.slice(1);
+const links = t.nav.map((link) =>
+  locale === 'zh-cn' && link.href === '/progress/' ? { ...link, label: '进度' } : link,
+);
 ---
 
 <header
@@ -39,7 +41,7 @@ const links = t.nav.slice(1);
   </a>
   <nav aria-label={t.header.navLabel}>
     {
-      links.map(({ href, label }) => (
+      links.slice(1).map(({ href, label }) => (
         <a
           class="wide"
           aria-current={path.startsWith(href) ? 'page' : undefined}
@@ -63,7 +65,7 @@ const links = t.nav.slice(1);
       <div class="drawer">
         <div class="drawer-pages">
           {
-            t.nav.map(({ href, label }) => (
+            links.map(({ href, label }) => (
               <a aria-current={path === href ? 'page' : undefined} href={localizedPath(locale, href)}>
                 <Icon name={href} />
                 {label}
