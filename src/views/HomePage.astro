@@ -1,6 +1,7 @@
 ---
 import NoteListItem from '../components/NoteListItem.astro';
 import Wordmark from '../components/atlas/Wordmark.astro';
+import Star from '../components/atlas/Star.astro';
 import { localizedPath, type Locale } from '../config/site';
 import { getUi } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -15,6 +16,14 @@ const { locale } = Astro.props;
 const t = getUi(locale),
   cn = locale === 'zh-cn';
 const projects = chartProjects(await getPublicProjects(locale));
+// Positions in the final composition, in thousandths. The portrait crop
+// moves Vardiel from the lighthouse to the eastern ridge.
+const landings = [
+  { wide: [379, 454], narrow: [289, 365] },
+  { wide: [892, 555], narrow: [796, 433] },
+  { wide: [249, 609], narrow: [84, 486] },
+];
+const atlas = localizedPath(locale, '/projects/');
 const notes = (await getPublishedNotes(locale)).slice(0, 3);
 const latest = getLatestPulse();
 ---
@@ -40,23 +49,154 @@ const latest = getLatestPulse();
     <h1><Wordmark /></h1>
     <p class="subtitle">
       <span class="wide">{cn ? '为 Linux 做运维与诊断工具' : 'Linux operations and diagnostics'}</span><span
-        class="narrow">{t.header.labLabel}</span>
-    </p>
-    <div class="shore">
-      <a class="explore" href={localizedPath(locale, '/projects/')}
-        >{cn ? '探索项目' : 'Explore projects'} ↘</a
+        class="narrow">{t.header.labLabel}</span
       >
+    </p>
+    <div class="landings" role="group" aria-label={cn ? '点亮项目航灯' : 'Light a project beacon'}>
+      {
+        projects.map(({ slug, title, description }, i) => {
+          const {
+            wide: [x, y],
+            narrow: [u, v],
+          } = landings[i];
+          return (
+            <>
+              <svg
+                class="bearing"
+                data-course={slug}
+                viewBox="0 0 1000 1000"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path class="desktop-route" d={`M${x} ${y} C${x} 650 630 595 630 733`} />
+                <path class="phone-route" d={`M${u} ${v} C${u} 552 724 490 724 592`} />
+              </svg>
+              <a
+                class="lantern"
+                data-lamp={slug}
+                href={localizedPath(locale, `/projects/${slug}/`)}
+                style={`--x:${x / 10}%;--y:${y / 10}%;--u:${u / 10}%;--v:${v / 10}%`}
+                aria-label={cn ? `选择 ${title}，${description}` : `Select ${title}, ${description}`}
+              >
+                <span class="flame">
+                  <Star />
+                </span>
+                <span class="signal-number">0{i + 1}</span>
+              </a>
+            </>
+          );
+        })
+      }
+      <span class="glint" aria-hidden="true"><Star /></span>
+    </div>
+    <div class="shore">
+      <p class="destination" role="status" aria-atomic="true">
+        {
+          projects.map(({ slug, title, description }) => (
+            <span data-purpose={slug} hidden>
+              <strong>{title}</strong> {description}
+            </span>
+          ))
+        }
+      </p>
+      <a class="explore" href={atlas}>{cn ? '探索项目' : 'Explore projects'} ↘</a>
       <nav aria-label={t.projects.title}>
         {
-          projects.map(({ slug, title }, i) => (
-            <a href={localizedPath(locale, `/projects/${slug}/`)}>
-              <span>0{i + 1}</span>
-              {title} ↗
-            </a>
+          projects.map(({ slug, title, description }, i) => (
+            <div class="mooring">
+              <button
+                type="button"
+                data-number={slug}
+                hidden
+                aria-label={cn ? `点亮 ${title}` : `Light ${title}`}
+              >
+                0{i + 1}
+              </button>
+              <a
+                data-detail={slug}
+                href={localizedPath(locale, `/projects/${slug}/`)}
+                aria-label={`${title} · ${description}`}
+              >
+                <span class="fallback-number">0{i + 1}</span>
+                {title} ↗
+              </a>
+            </div>
           ))
         }
       </nav>
     </div>
+    <script is:inline>
+      // Run during parsing so a shared URL and a restored view use the
+      // correct star before the browser captures the destination frame.
+      (() => {
+        const sea = document.currentScript.closest('.sea');
+        const lamps = [...sea.querySelectorAll('[data-lamp]')];
+        const names = [...sea.querySelectorAll('[data-detail]')];
+        const numbers = [...sea.querySelectorAll('[data-number]')];
+        const purposes = sea.querySelectorAll('[data-purpose]');
+        const courses = sea.querySelectorAll('[data-course]');
+        const explore = sea.querySelector('.explore');
+        const links = [
+          explore,
+          document.querySelector('[data-lang]'),
+          ...[...document.querySelectorAll('.mast nav a')].filter((a) => a.pathname === explore.pathname),
+        ];
+        function show(slug, write = true) {
+          if (!lamps.some((a) => a.dataset.lamp === slug)) slug = '';
+          if (write && sea.dataset.selected === slug) return;
+          sea.dataset.selected = slug;
+          for (const link of links) link.hash = slug;
+          lamps.forEach((lamp, i) => {
+            const on = lamp.dataset.lamp === slug;
+            lamp.setAttribute('aria-pressed', String(on));
+            numbers[i].setAttribute('aria-pressed', String(on));
+            purposes[i].hidden = !on;
+            courses[i].classList.toggle('charted', on);
+          });
+          if (write)
+            history.replaceState(history.state, '', slug ? '#' + slug : location.pathname + location.search);
+        }
+        lamps.forEach((lamp, i) => {
+          const select = () => show(lamp.dataset.lamp);
+          lamp.setAttribute('role', 'button');
+          lamp.addEventListener('click', (e) => {
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            select();
+          });
+          lamp.addEventListener('keydown', (e) => {
+            if (e.key === ' ') {
+              e.preventDefault();
+              select();
+            }
+          });
+          numbers[i].hidden = false;
+          numbers[i].addEventListener('click', select);
+          names[i].addEventListener('focus', () => {
+            if (names[i].matches(':focus-visible')) select();
+          });
+          for (const node of [names[i], lamp, numbers[i]]) {
+            node.addEventListener('pointerenter', (e) => {
+              if (e.pointerType === 'mouse') select();
+            });
+            node.addEventListener('keydown', (e) => {
+              if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                select();
+                explore.focus();
+              }
+            });
+          }
+        });
+        const read = () => show(location.hash.slice(1), false);
+        read();
+        window.addEventListener('hashchange', read);
+        window.addEventListener('pageshow', read);
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !document.querySelector('.deck[open]') && sea.dataset.selected) show('');
+        });
+      })();
+    </script>
   </section>
   <section class="mx-auto max-w-6xl px-6 py-16">
     <div class="mb-8 flex flex-wrap items-baseline justify-between gap-4">

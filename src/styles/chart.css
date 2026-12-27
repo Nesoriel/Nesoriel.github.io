@@ -125,13 +125,15 @@
   left: var(--x);
   top: var(--y);
   transform: translate(-50%, -50%);
-  transition:
-    left 0.65s,
-    top 0.65s;
   pointer-events: none;
   color: #a36206;
   filter: drop-shadow(0 0 3px #ffeac6);
   view-transition-name: north-star;
+}
+.moving .beacon {
+  transition:
+    left 0.65s,
+    top 0.65s;
 }
 .beacon svg {
   stroke: #ad690d;

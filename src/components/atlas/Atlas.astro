@@ -118,6 +118,34 @@ const featured = chartProjects(projects).map((data, i) => ({
     <a href={localizedPath(locale, '/')}>← {cn ? '返回海面' : 'Back to sea'}</a>
     <a href="#directory">{cn ? '完整目录' : 'Directory'} ↓</a>
   </nav>
+  <script is:inline>
+    // Resolve the destination while parsing, before the navigation snapshot.
+    // Later changes use the same renderer, including back/forward navigation.
+    (() => {
+      const atlas = document.currentScript.closest('.atlas');
+      const map = atlas.querySelector('.map');
+      const entries = [...atlas.querySelectorAll('[data-port]')];
+      const islands = atlas.querySelectorAll('[data-island]');
+      const home = document.querySelectorAll('.mast .brand, .chart-links a:first-child');
+      function read() {
+        if (location.hash === '#directory') return;
+        const match = entries.find((e) => e.dataset.port === location.hash.slice(1));
+        const active = match || entries[0];
+        const { x, y, port } = active.dataset;
+        map.style.setProperty('--x', Number(x) / 12.54 + '%');
+        map.style.setProperty('--y', Number(y) / 12.54 + '%');
+        entries.forEach((entry, i) => {
+          entry.querySelector('.select').setAttribute('aria-expanded', String(entry === active));
+          islands[i].setAttribute('aria-current', String(entry === active));
+        });
+        document.querySelector('[data-lang]').hash = port;
+        for (const link of home) link.hash = match ? port : '';
+      }
+      read();
+      window.addEventListener('hashchange', read);
+      map.addEventListener('select-port', read);
+    })();
+  </script>
 </section>
 <script>
   import { setupChart } from '../../lib/atlas/chart';

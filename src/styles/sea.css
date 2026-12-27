@@ -1,4 +1,5 @@
 .sea {
+  touch-action: pan-y pinch-zoom;
   position: relative;
   isolation: isolate;
   height: max(620px, 100svh);
@@ -86,6 +87,20 @@
 .shore a:is(:hover, :focus-visible) {
   color: #ffd379;
 }
+@media (max-width: 1050px), (max-height: 760px) {
+  .sextant {
+    top: 9%;
+    height: 48%;
+  }
+  .subtitle {
+    top: 37.5%;
+  }
+}
+@media (max-width: 990px) {
+  .horizon .brand span {
+    display: none;
+  }
+}
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
   .sea {
     background: #001628;
@@ -121,10 +136,11 @@
   }
   .sea h1 {
     top: 20%;
-    width: min(84%, 58svh);
+    width: min(84%, max(276px, 49svh));
   }
   .subtitle {
     top: 30.5%;
+    line-height: 1.2;
     font-size: clamp(15px, 4.5vw, 23px);
     letter-spacing: 0.28em;
   }
@@ -146,6 +162,10 @@
   .explore {
     font-size: clamp(22px, 6.4vw, 30px);
     margin-bottom: 1.5svh;
+    text-shadow:
+      0 1px 3px #001423,
+      0 1px 8px #001423,
+      0 0 13px #001423;
   }
   .shore nav {
     display: block;
@@ -158,10 +178,316 @@
     display: block;
     padding: 1.6svh 0;
   }
-  .shore nav a + a {
-    border-top: 1px solid;
-  }
   .shore nav span {
     margin-right: 7vw;
+  }
+}
+.landings,
+.bearing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lantern {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  transform: translate(-50%, -50%);
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  color: #ffcf72;
+  isolation: isolate;
+}
+.flame,
+.glint {
+  position: relative;
+  width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 0 3px #ffb22d);
+}
+.flame svg,
+.glint svg {
+  width: 100%;
+  height: auto;
+  stroke: #ffdd96;
+  stroke-width: 0.8;
+}
+.flame::before,
+.flame::after,
+.lantern::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.flame::before {
+  border: 1px solid #ffdd90bc;
+  box-shadow: 0 0 0 1px #00183055;
+  background: #001b3188;
+  z-index: -1;
+}
+.flame::after {
+  inset: 38%;
+  background: #fffbe1;
+  box-shadow: 0 0 6px 2px #ffc153;
+}
+.signal-number {
+  position: absolute;
+  top: calc(50% + 12px);
+  font: 600 13px/1.35 var(--font-sans);
+  color: #fff3df;
+  letter-spacing: 0.08em;
+  text-shadow:
+    0 1px 3px #00111d,
+    0 0 5px #00111d,
+    0 0 8px #00111d;
+}
+.lantern::before {
+  inset: -100%;
+  background: radial-gradient(closest-side, #ffda71a3, #fea2382e 33%, transparent);
+  opacity: 0;
+  z-index: -1;
+}
+.lantern[aria-pressed='true']::before {
+  opacity: 1;
+}
+.lantern[aria-pressed='true'] .flame {
+  width: 39px;
+  height: 39px;
+  view-transition-name: north-star;
+}
+.lantern[aria-pressed='true'] .flame::before {
+  inset: 18%;
+  background: transparent;
+}
+.lantern[aria-pressed='true'] .signal-number {
+  top: calc(50% + 19px);
+  color: #ffdb86;
+}
+.lantern:focus-visible,
+.shore :focus-visible {
+  outline: 2px solid #ffe1a4;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.sea:has(.charted) .lodestar {
+  view-transition-name: none;
+}
+.bearing,
+.glint,
+.phone-route {
+  display: none;
+}
+.charted,
+.charted ~ .glint {
+  display: block;
+}
+.bearing {
+  fill: none;
+  stroke: #ffdf95;
+  stroke-width: 1.8;
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 2px #001321);
+}
+.bearing path {
+  vector-effect: non-scaling-stroke;
+}
+.glint {
+  position: absolute;
+  left: 63%;
+  top: 73.3%;
+  color: #ffeaab;
+  transform: translate(-50%, -50%);
+}
+.mooring {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+}
+.mooring button {
+  height: 44px;
+  min-width: 44px;
+  position: relative;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.83em;
+}
+.mooring button::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 1px solid #ffda8899;
+}
+.mooring:has([aria-pressed='true']) {
+  color: #ffda88;
+}
+.mooring [aria-pressed='true']::after {
+  border-color: #ffda88;
+  box-shadow: 0 0 9px #ffba42a8;
+}
+.mooring [aria-pressed='true'] + a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 7px;
+}
+.sea[data-selected] .fallback-number {
+  display: none;
+}
+.destination {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 1.6svh);
+  font-size: clamp(16px, 1.35vw, 23px);
+  letter-spacing: 0.055em;
+  text-shadow:
+    0 1px 4px #001523,
+    0 1px 10px #001523;
+}
+.destination span:not([hidden]) {
+  display: block;
+}
+.destination strong {
+  font-family: var(--serif);
+  color: #ffda88;
+  font-weight: 500;
+  font-size: 1.2em;
+  padding-right: 0.72em;
+  margin-right: 0.45em;
+  border-right: 1px solid #ffd177a8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sea:not(:has(.tide[hidden])) .flame,
+  .sea:not(:has(.tide[hidden])) .lantern::before {
+    transition:
+      width 0.25s,
+      height 0.25s,
+      opacity 0.3s;
+  }
+  .sea:not(:has(.tide[hidden])) .charted path {
+    animation: course 0.58s ease-out;
+  }
+  .sea:not(:has(.tide[hidden])) .destination span:not([hidden]) {
+    animation: bloom 0.32s ease-out;
+  }
+  @keyframes course {
+    from {
+      stroke-dashoffset: 36;
+      opacity: 0;
+    }
+  }
+  @keyframes bloom {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .lantern {
+    top: var(--v);
+    left: var(--u);
+    width: 44px;
+    height: 44px;
+  }
+  .signal-number {
+    font-size: 11px;
+  }
+  .flame {
+    width: 18px;
+    height: 18px;
+  }
+  .lantern[aria-pressed='true'] .flame {
+    width: 30px;
+    height: 30px;
+  }
+  .lantern[aria-pressed='true'] .signal-number {
+    top: calc(50% + 15px);
+  }
+  .desktop-route {
+    display: none;
+  }
+  .phone-route {
+    display: block;
+  }
+  .glint {
+    top: 59.2%;
+    left: 72.4%;
+    width: 16px;
+    height: 16px;
+  }
+  .bearing {
+    stroke-width: 1.5;
+    stroke-dasharray: 1 5;
+  }
+  .destination {
+    font-size: clamp(14px, 4vw, 20px);
+    line-height: 1.35;
+    bottom: calc(100% + 1.1svh);
+    letter-spacing: 0.02em;
+  }
+  .destination span:not([hidden])::before {
+    content: '';
+    position: absolute;
+    inset: 24% -24% -36% -30%;
+    z-index: -1;
+    background: radial-gradient(ellipse, #001528cc 16%, transparent 72%);
+  }
+  .destination strong {
+    display: block;
+    border: 0;
+  }
+  .mooring {
+    gap: 4vw;
+  }
+  .mooring + .mooring {
+    border-top: 1px solid;
+  }
+  .mooring button {
+    margin-left: -8px;
+    font-size: 0.91em;
+  }
+  .mooring button::after {
+    inset: 5px;
+  }
+  .shore nav a {
+    flex: 1;
+  }
+  :lang(en) .subtitle {
+    font-size: clamp(13px, 4.25vw, 22px);
+    letter-spacing: 0.18em;
+  }
+}
+@media (max-height: 720px) and (max-width: 760px) {
+  .sea {
+    height: max(568px, 100svh);
+  }
+  .shore {
+    bottom: 2.5%;
+  }
+  .subtitle,
+  :lang(en) .subtitle {
+    font-size: max(13px, min(4.2vw, 2.6svh));
+  }
+  .destination {
+    font-size: 14px;
+  }
+  .shore nav a {
+    padding: 6px 0;
+    min-height: 44px;
+    align-content: center;
+  }
+  .explore {
+    font-size: 22px;
+    letter-spacing: 0.08em;
   }
 }
