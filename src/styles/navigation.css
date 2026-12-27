@@ -85,7 +85,7 @@ summary {
   display: none;
 }
 .horizon .brand {
-  width: clamp(68px, min(6vw, 9.6svh), 108px);
+  width: clamp(54px, min(4.75vw, 7.6svh), 84px);
 }
 .horizon nav {
   padding-top: 0.8svh;
@@ -300,7 +300,7 @@ summary {
     display: block;
   }
   .horizon .brand {
-    width: clamp(60px, 18vw, 66px);
+    width: clamp(48px, 13.5vw, 53px);
   }
   .brand {
     width: 148px;
