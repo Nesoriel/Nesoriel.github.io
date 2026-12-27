@@ -37,7 +37,9 @@ export function installSignals(sea: HTMLElement, motion: MediaQueryList) {
   const water = sea.querySelector<HTMLElement>('.water')!;
   const beam = sea.querySelector<HTMLElement>('.signal')!;
   const reflection = sea.querySelector<HTMLElement>('.reflection')!;
-  const tide = sea.querySelector<HTMLCanvasElement>('.tide')!;
+  // Slow frames and context loss can hide the wave canvas without a user pause.
+  const waves = document.querySelector<HTMLButtonElement>('[data-pause]')!;
+  const paused = () => waves.getAttribute('aria-checked') === 'false';
   const flight: Animation[] = [];
 
   function stop() {
@@ -100,7 +102,7 @@ export function installSignals(sea: HTMLElement, motion: MediaQueryList) {
 
   function send(index: number) {
     stop();
-    if (motion.matches || tide.hidden || document.hidden) return;
+    if (motion.matches || paused() || document.hidden) return;
     const surface = water.getBoundingClientRect();
     if (surface.bottom <= 0 || surface.top >= window.innerHeight) return;
     const box = sea.getBoundingClientRect();
@@ -141,8 +143,8 @@ export function installSignals(sea: HTMLElement, motion: MediaQueryList) {
   window.addEventListener('pagehide', stop);
   window.addEventListener('resize', stop);
   new MutationObserver(() => {
-    if (tide.hidden) stop();
-  }).observe(tide, { attributes: true, attributeFilter: ['hidden'] });
+    if (paused()) stop();
+  }).observe(waves, { attributes: true, attributeFilter: ['aria-checked'] });
   new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) stop();
   }).observe(water);
