@@ -73,15 +73,8 @@
     ]
   },
   "vigilia": {
-    "syncedAt": "2026-12-27T22:00:38.549Z",
+    "syncedAt": "2026-12-27T23:02:52.907Z",
     "events": [
-      {
-        "kind": "draft",
-        "date": "2026-08-02T12:22:10Z",
-        "ref": "PR #9",
-        "title": "fix: support Noctalia lock lifecycle",
-        "source": "https://github.com/Nesoriel/vigilia/pull/9"
-      },
       {
         "kind": "merged",
         "date": "2026-08-02T10:26:48Z",
