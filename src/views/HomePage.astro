@@ -31,7 +31,9 @@ const latest = getLatestPulse();
 <BaseLayout locale={locale} title={t.home.title} canonicalPath="/">
   <section class="sea">
     <img id="seascape" fetchpriority="high" src="/atlas/sea.webp" alt="" />
-    <canvas class="tide" aria-hidden="true"></canvas>
+    <div class="water" aria-hidden="true">
+      <canvas class="tide"></canvas>
+    </div>
     <svg class="sextant" viewBox="-800 0 1600 540" preserveAspectRatio="none" aria-hidden="true">
       <g stroke="#edb352" fill="none">
         <circle cy="804" r="790" stroke-width=".85"></circle>
@@ -130,6 +132,17 @@ const latest = getLatestPulse();
       // correct star before the browser captures the destination frame.
       (() => {
         const sea = document.currentScript.closest('.sea');
+        // The water bounds stay available even when waves are paused.
+        const water = sea.querySelector('.water');
+        sea.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'touch' || !e.isPrimary || e.button !== 0) return;
+          if (!e.target.matches('.sea, .shore, .shore nav, .mooring')) return;
+          const { top, bottom } = water.getBoundingClientRect();
+          if (e.clientY < top || e.clientY >= bottom) return;
+          // Suppress native selection at its origin. Capture ends on up or cancel.
+          e.preventDefault();
+          sea.setPointerCapture(e.pointerId);
+        });
         const lamps = [...sea.querySelectorAll('[data-lamp]')];
         const names = [...sea.querySelectorAll('[data-detail]')];
         const numbers = [...sea.querySelectorAll('[data-number]')];
@@ -176,8 +189,9 @@ const latest = getLatestPulse();
             if (names[i].matches(':focus-visible')) select();
           });
           for (const node of [names[i], lamp, numbers[i]]) {
-            node.addEventListener('pointerenter', (e) => {
-              if (e.pointerType === 'mouse') select();
+            // Releasing capture over a link also fires pointerenter.
+            node.addEventListener('pointermove', (e) => {
+              if (e.pointerType === 'mouse' && !e.buttons) select();
             });
             node.addEventListener('keydown', (e) => {
               if (e.key === 'ArrowUp') {
