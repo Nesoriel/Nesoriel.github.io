@@ -54,12 +54,17 @@
 }
 .subtitle {
   position: absolute;
-  top: 39%;
+  top: 38.25%;
   width: 100%;
   text-align: center;
-  font-size: clamp(18px, min(1.94vw, 3.25svh), 50px);
-  letter-spacing: 0.24em;
+  font: 400 clamp(18px, min(1.55vw, 2.45svh), 34px) / 1.35 var(--serif);
+  letter-spacing: 0.13em;
+  text-indent: 0.13em;
   text-shadow: 0 1px 10px #00131e;
+}
+.subtitle:lang(en) {
+  letter-spacing: 0.025em;
+  text-indent: 0;
 }
 .shore {
   position: absolute;
@@ -95,14 +100,6 @@
   .sextant {
     top: 9%;
     height: 48%;
-  }
-  .subtitle {
-    top: 37.5%;
-  }
-}
-@media (max-width: 990px) {
-  .horizon .brand span {
-    display: none;
   }
 }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
@@ -143,14 +140,12 @@
     width: min(84%, max(276px, 49svh));
   }
   .subtitle {
-    top: 30.5%;
-    line-height: 1.2;
-    font-size: clamp(15px, 4.5vw, 23px);
-    letter-spacing: 0.28em;
+    top: 30.25%;
+    line-height: 1.25;
+    font-size: clamp(14px, min(4.25vw, 2.5svh), 23px);
   }
-  :lang(zh-CN) .subtitle {
-    letter-spacing: 0.55em;
-    text-indent: 0.55em;
+  .subtitle:lang(zh-CN) {
+    font-family: 'Songti SC', 'Noto Serif CJK SC', var(--font-sans);
   }
   .sextant {
     top: 10%;
@@ -512,10 +507,6 @@
   .shore nav a {
     flex: 1;
   }
-  :lang(en) .subtitle {
-    font-size: clamp(13px, 4.25vw, 22px);
-    letter-spacing: 0.08em;
-  }
 }
 @media (max-height: 720px) and (max-width: 760px) {
   .sea {
@@ -523,10 +514,6 @@
   }
   .shore {
     bottom: 2.5%;
-  }
-  .subtitle,
-  :lang(en) .subtitle {
-    font-size: max(13px, min(4.2vw, 2.6svh));
   }
   .destination {
     font-size: 14px;

@@ -83,13 +83,9 @@ summary {
 }
 .horizon .brand {
   width: auto;
-  display: flex;
-  align-items: center;
-  gap: 1.1vw;
-  letter-spacing: 0.16em;
 }
 .horizon .brand svg {
-  width: clamp(60px, 6.4vw, 116px);
+  width: clamp(56px, min(5vw, 7.6svh), 92px);
 }
 .horizon nav {
   padding-top: 0.8svh;
@@ -297,7 +293,6 @@ summary {
     width: 90%;
   }
   .mast .wide,
-  .horizon .brand span,
   .wide {
     display: none;
   }

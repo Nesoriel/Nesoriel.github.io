@@ -28,16 +28,7 @@ const links = t.nav.map((link) =>
 >
   <div class="curtain" aria-hidden="true" hidden></div>
   <a class="brand" href={localizedPath(locale, '/')} aria-label={t.header.homeLabel}>
-    {
-      home ? (
-        <>
-          <IslandMark />
-          <span>{t.header.labLabel}</span>
-        </>
-      ) : (
-        <Wordmark />
-      )
-    }
+    {home ? <IslandMark /> : <Wordmark />}
   </a>
   <nav aria-label={t.header.navLabel}>
     {
