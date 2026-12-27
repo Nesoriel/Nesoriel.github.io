@@ -1,67 +1,47 @@
 ---
 import type { Locale } from '../config/site';
 import { getUi } from '../i18n/ui';
-
+import Icon from './NavIcon.astro';
 interface Props {
   locale: Locale;
 }
-
-const { locale } = Astro.props;
-const labels = getUi(locale).theme;
+const labels = getUi(Astro.props.locale).theme;
 ---
 
-<div class="relative" data-theme-toggle data-theme-labels={JSON.stringify(labels)}>
-  <button class="focus-ring inline-flex h-10 items-center gap-2 rounded-md border border-site-border bg-site-bg-soft px-3 text-sm text-site-muted transition hover:border-site-border-strong hover:text-site" type="button" aria-label={labels.toggle} aria-expanded="false" data-theme-button>
-    <span data-theme-icon>◐</span>
-    <span class="inline" data-theme-label>{labels.dark}</span>
-  </button>
-  <div class="absolute right-0 top-12 z-50 hidden w-36 rounded-lg border border-site-border bg-site-bg-soft p-1 shadow-2xl" data-theme-menu>
-    {['dark', 'light', 'system'].map((theme) => (
-      <button class="focus-ring flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm text-site-muted transition hover:bg-site-bg hover:text-site" type="button" data-theme-option={theme}>
-        <span>{theme === 'dark' ? labels.dark : theme === 'light' ? labels.light : labels.system}</span>
+<div data-theme-toggle role="group" aria-label={labels.toggle}>
+  {
+    (['dark', 'light', 'system'] as const).map((theme) => (
+      <button type="button" data-theme-option={theme}>
+        <Icon name={theme} />
+        {labels[theme]}
       </button>
-    ))}
-  </div>
+    ))
+  }
 </div>
-
 <script>
   const root = document.documentElement;
-  const wrapper = document.querySelector('[data-theme-toggle]');
-  const button = wrapper?.querySelector('[data-theme-button]');
-  const menu = wrapper?.querySelector('[data-theme-menu]');
-  const label = wrapper?.querySelector('[data-theme-label]');
-  const icon = wrapper?.querySelector('[data-theme-icon]');
+  const options = document.querySelectorAll<HTMLButtonElement>('[data-theme-option]');
   const media = window.matchMedia('(prefers-color-scheme: dark)');
-  const labels = JSON.parse((wrapper as HTMLElement)?.dataset.themeLabels || '{}') as Record<string, string>;
-
-  const applyTheme = (theme: string) => {
-    const resolved = theme === 'system' ? (media.matches ? 'dark' : 'light') : theme;
-    root.classList.toggle('dark', resolved === 'dark');
-    root.classList.toggle('light', resolved === 'light');
+  function applyTheme(theme: string) {
+    const dark = theme === 'system' ? media.matches : theme === 'dark';
+    root.classList.toggle('dark', dark);
+    root.classList.toggle('light', !dark);
     root.dataset.theme = theme;
-    wrapper?.querySelectorAll<HTMLElement>('[data-theme-option]').forEach(item => item.setAttribute('aria-pressed', String(theme === item.dataset.themeOption)));
-    if (label) label.textContent = labels[theme] || theme[0].toUpperCase() + theme.slice(1);
-    if (icon) icon.textContent = resolved === 'dark' ? '☾' : '☼';
-  };
-
-  applyTheme(root.dataset.theme || 'dark');
-  function reveal(open:boolean) {
-    menu?.classList.toggle('hidden',!open);
-    button?.setAttribute('aria-expanded',String(open));
+    options.forEach((item) => item.setAttribute('aria-pressed', String(theme === item.dataset.themeOption)));
   }
-  button?.addEventListener('click', () => reveal(button.getAttribute('aria-expanded')!=='true'));
-  wrapper?.querySelectorAll('[data-theme-option]').forEach((option) => {
+  applyTheme(root.dataset.theme || 'dark');
+  options.forEach((option) =>
     option.addEventListener('click', () => {
-      const theme = (option as HTMLElement).dataset.themeOption || 'dark';
-      try { localStorage.setItem('theme', theme); } catch { /* Session only. */ }
+      const theme = option.dataset.themeOption!;
+      try {
+        localStorage.setItem('theme', theme);
+      } catch {
+        /* Session only. */
+      }
       applyTheme(theme);
-      reveal(false);
-    });
-  });
+    }),
+  );
   media.addEventListener('change', () => {
     if (root.dataset.theme === 'system') applyTheme('system');
-  });
-  document.addEventListener('click', (event) => {
-    if (wrapper && !wrapper.contains(event.target as Node)) reveal(false);
   });
 </script>

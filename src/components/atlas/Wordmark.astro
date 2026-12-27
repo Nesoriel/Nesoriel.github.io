@@ -1,5 +1,9 @@
 ---
 import Star from './Star.astro';
+interface Props {
+  letterId?: string;
+}
+const { letterId = 'letter-e' } = Astro.props;
 ---
 
 <span class="wordmark">
@@ -9,7 +13,7 @@ import Star from './Star.astro';
       d="M0 4H32L130 116V31Q130 7 108 4H153Q134 7 134 31V148L25 26V119Q25 142 46 146H1Q21 142 21 119V22Q10 8 0 4"
     ></path>
     <path
-      id="letter-e"
+      id={letterId}
       fill-rule="evenodd"
       d="M183 86C180 146 235 152 259 115C247 153 183 165 169 113C154 54 231 24 254 71Q258 79 258 86ZM184 83H241C240 38 195 42 184 83Z"
     ></path>
@@ -23,7 +27,7 @@ import Star from './Star.astro';
     <path
       d="M495 58L520 49V66C537 41 562 47 566 58Q569 65 561 70Q543 47 520 72V130Q520 144 533 146H493Q505 144 505 130V70Q505 59 495 58M584 58L609 49V131Q609 143 622 146H581Q594 143 594 131V69Q594 59 584 58"
     ></path>
-    <use href="#letter-e" x="473"></use>
+    <use href={`#${letterId}`} x="473"></use>
     <path d="M747 12L773 2V131Q773 144 784 146H745Q758 144 758 131V23Q758 13 747 12"></path>
   </svg>
   <span class="lodestar"><Star /></span>

@@ -90,14 +90,12 @@ export function start(image: HTMLImageElement, motion: MediaQueryList) {
   const samples = new Float32Array(capacity * 4);
   const packets: { x: number; y: number; at: number; power: number }[] = [];
   const control = document.querySelector<HTMLButtonElement>('[data-pause]')!;
-  const pause = control.textContent;
   let paused = false;
   let idle = false;
   let lastInput = performance.now();
-  control.classList.remove('hidden');
   control.addEventListener('click', () => {
     paused = !paused;
-    control.textContent = paused ? control.dataset.resume! : pause;
+    control.setAttribute('aria-checked', String(!paused));
     sync();
   });
   let frame = 0,

@@ -2,6 +2,8 @@
 import { localizedPath, type Locale } from '../config/site';
 import { getUi } from '../i18n/ui';
 import Wordmark from './atlas/Wordmark.astro';
+import IslandMark from './atlas/IslandMark.astro';
+import Icon from './NavIcon.astro';
 import ThemeToggle from './ThemeToggle.astro';
 interface Props {
   locale: Locale;
@@ -15,33 +17,19 @@ const links = t.nav.slice(1);
 ---
 
 <header
+  id="top"
+  data-current={localizedPath(locale, path)}
   class:list={[
     'mast',
     { horizon: home, parchment: path === '/projects/' || path === '/projects/astralith/' },
   ]}
 >
+  <div class="curtain" aria-hidden="true" hidden></div>
   <a class="brand" href={localizedPath(locale, '/')} aria-label={t.header.homeLabel}>
     {
       home ? (
         <>
-          <svg viewBox="0 0 100 90" aria-hidden="true" width="92">
-            <path d="M13 52a39 39 0 1 1 74 0" stroke="currentColor" stroke-width="1.6" fill="none" />
-            <path
-              fill="#ffc454"
-              d="M50 11 51 26 59 20 53 28 68 29 53 30 59 38 51 32 50 47 49 32 41 38 47 30 32 29 47 28 41 20 49 26Z"
-            />
-            <path
-              fill="#69b2b0"
-              d="M0 66Q16 54 25 62L20 66M74 63Q82 54 100 66H79M18 55Q27 46 36 54L32 56M63 54Q71 46 82 55L68 56M14 77Q50 90 87 77Q50 99 14 77"
-            />
-            <path
-              stroke="currentColor"
-              stroke-width="1.6"
-              fill="none"
-              d="M22 65Q32 61 41 52Q50 44 59 52L78 65"
-            />
-            <path fill="currentColor" d="M0 74C34 60 50 86 100 72C52 90 36 65 0 74" />
-          </svg>
+          <IslandMark />
           <span>{t.header.labLabel}</span>
         </>
       ) : (
@@ -69,22 +57,28 @@ const links = t.nav.slice(1);
       aria-label={other === 'en' ? 'English' : '简体中文'}>{other === 'en' ? 'EN' : '中文'}</a
     >
     <a class="wide" href="https://github.com/Nesoriel">GitHub ↗</a>
+
     <details class="deck">
-      <summary aria-label={t.header.openNav}><span></span></summary>
+      <summary aria-label={t.header.openNav} data-close={t.header.closeNav}><span></span></summary>
       <div class="drawer">
-        {
-          links.map(({ href, label }) => (
-            <a class="narrow" href={localizedPath(locale, href)}>
-              {label}
-            </a>
-          ))
-        }
-        <a class="narrow" href="https://github.com/Nesoriel">GitHub ↗</a>
-        <a href={localizedPath(locale, '/search/')}>{t.common.search} ↗</a>
+        <div class="drawer-pages">
+          {
+            t.nav.map(({ href, label }) => (
+              <a aria-current={path === href ? 'page' : undefined} href={localizedPath(locale, href)}>
+                <Icon name={href} />
+                {label}
+              </a>
+            ))
+          }
+          <a href="https://github.com/Nesoriel"><Icon name="code" />GitHub ↗</a>
+        </div>
+        <a class="tool" href={localizedPath(locale, '/search/')}><Icon name="search" />{t.common.search}</a>
         {
           home && (
-            <button class="hidden" data-pause data-resume={locale === 'en' ? 'Resume waves' : '继续海浪'}>
-              {locale === 'en' ? 'Pause waves' : '暂停海浪'}
+            <button class="tool" hidden data-pause type="button" role="switch" aria-checked="true">
+              <Icon name="waves" />
+              {t.header.waves}
+              <span class="wave-state" aria-hidden="true" data-on={t.header.on} data-off={t.header.off} />
             </button>
           )
         }
@@ -95,13 +89,51 @@ const links = t.nav.slice(1);
 </header>
 <script>
   const deck = document.querySelector<HTMLDetailsElement>('.deck')!;
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && deck.open) {
-      deck.open = false;
-      deck.querySelector('summary')?.focus();
-    }
+  const summary = deck.querySelector('summary')!;
+  const openLabel = summary.getAttribute('aria-label')!;
+  const curtain = document.querySelector<HTMLElement>('.curtain')!;
+  deck.addEventListener('toggle', () => {
+    summary.setAttribute('aria-label', deck.open ? summary.dataset.close! : openLabel);
+    curtain.hidden = !deck.open;
+  });
+  function closeMenu(restore = false) {
+    deck.open = false;
+    if (restore) summary.focus({ preventScroll: true });
+  }
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Escape' && deck.open) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeMenu(true);
+      }
+    },
+    true,
+  );
+  document.addEventListener('focusin', (e) => {
+    if (deck.open && !deck.contains(e.target as Node)) closeMenu();
   });
   document.addEventListener('click', (e) => {
-    if (!deck.contains(e.target as Node)) deck.open = false;
+    const target = e.target as Element;
+    const link = target.closest<HTMLAnchorElement>('.mast a, .site-index a');
+    if (deck.open && (link || !deck.contains(target))) closeMenu(!link);
+    if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || link.origin !== location.origin) return;
+    // A local return to the top must not overwrite the chosen island or release.
+    if (
+      link.hasAttribute('data-top') ||
+      (link.pathname === deck.closest('header')!.dataset.current && !link.search)
+    ) {
+      e.preventDefault();
+      document.querySelector<HTMLAnchorElement>('.mast .brand')!.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
   });
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (deck.open && summary.getBoundingClientRect().bottom < 0) closeMenu();
+    },
+    { passive: true },
+  );
 </script>

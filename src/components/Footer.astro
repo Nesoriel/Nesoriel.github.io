@@ -1,37 +1,88 @@
 ---
+import IslandMark from './atlas/IslandMark.astro';
+import Wordmark from './atlas/Wordmark.astro';
+import Star from './atlas/Star.astro';
+import Icon from './NavIcon.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
-import { localizedPath, siteConfig, type Locale } from '../config/site';
+import { localizedPath, siteConfig, stripLocaleFromPath, type Locale } from '../config/site';
 import { getUi } from '../i18n/ui';
+import '../styles/footer.css';
 
 interface Props {
   locale: Locale;
 }
-
 const { locale } = Astro.props;
 const t = getUi(locale);
+const path = stripLocaleFromPath(Astro.url.pathname);
+const home = path === '/';
 ---
 
-<footer class="border-t border-site-border">
-  <div class="mx-auto grid w-full max-w-7xl gap-8 px-5 py-10 sm:px-6 md:grid-cols-[1.2fr_0.8fr_1fr] lg:px-8">
-    <div>
-      <div class="mb-3 flex items-center gap-3">
-        <img src="/favicon.svg" alt="" width="40" height="36"/>
-        <span class="font-semibold">Nesoriel</span>
-      </div>
-      <p class="max-w-sm text-sm leading-6 text-site-muted">{t.footer.description}</p>
+<footer class="site-index">
+  <div
+    class:list={[
+      'mx-auto',
+      home ? 'max-w-6xl px-6' : 'px-5 sm:px-6 lg:px-8',
+      !home && (path === '/search/' ? 'max-w-4xl' : 'max-w-7xl'),
+    ]}
+  >
+    <div class="graduations" aria-hidden="true"><Star /></div>
+    <div class="index-grid">
+      <a class="signature" href={localizedPath(locale, '/')} aria-label={t.header.homeLabel}>
+        <IslandMark />
+        <div><Wordmark letterId="index-letter-e" /><p>{t.header.labLabel}</p></div>
+      </a>
+      <nav aria-label={t.footer.navLabel}>
+        {
+          t.nav.map(({ href, label }) => (
+            <a href={localizedPath(locale, href)} aria-current={path === href ? 'page' : undefined}>
+              <Icon name={href} />
+              {label}
+            </a>
+          ))
+        }
+        <a href="https://github.com/Nesoriel"><Icon name="code" />GitHub ↗</a>
+        <a href={localizedPath(locale, '/rss.xml')}><Icon name="rss" />{t.common.rss}</a>
+        <a href={localizedPath(locale, '/search/')} aria-current={path === '/search/' ? 'page' : undefined}
+          ><Icon name="search" />{t.common.search}</a
+        >
+      </nav>
     </div>
-    <nav class="flex flex-col gap-2 text-sm text-site-muted" aria-label={t.header.navLabel}>
-      <div><LanguageSwitcher locale={locale} path={Astro.url.pathname} /></div>
-      {t.nav.map((item) => <a class="transition hover:text-site" href={localizedPath(locale, item.href)}>{item.label}</a>)}
-      <a class="transition hover:text-site" href={localizedPath(locale, '/rss.xml')}>{t.common.rss}</a>
-      <a href={localizedPath(locale, '/search/')}>{t.common.search}</a>
-    </nav>
-    <div class="text-sm leading-6 text-site-muted md:text-right">
-      <p>{t.footer.domain}: {siteConfig.domain}</p>
-      <p>{t.footer.stack}</p>
-      {siteConfig.icpRecord && <p><a class="hover:text-site" href="https://beian.miit.gov.cn/" rel="noopener noreferrer" target="_blank">{siteConfig.icpRecord}</a></p>}
-      {siteConfig.psbRecord && <p>{siteConfig.psbRecord}</p>}
+    <div class="index-base">
+      <div class="imprint">
+        <span>© {new Date().getFullYear()} Nesoriel</span>
+        <span>{siteConfig.domain}</span>
+        {
+          siteConfig.icpRecord && (
+            <a href="https://beian.miit.gov.cn/" rel="noopener noreferrer" target="_blank">
+              {siteConfig.icpRecord}
+            </a>
+          )
+        }
+        {siteConfig.psbRecord && <span>{siteConfig.psbRecord}</span>}
+      </div>
+      <LanguageSwitcher locale={locale} path={path} />
+      <a class="rise" data-top href="#top">{home ? t.footer.sea : t.footer.top}<Icon name="top" /></a>
     </div>
   </div>
-  <div class="border-t border-site-border px-5 py-5 text-center text-xs text-site-subtle">© {new Date().getFullYear()} Nesoriel. {t.footer.contentRule}</div>
 </footer>
+<script>
+  // The sea, atlas and strata already update the masthead destinations.
+  // Mirror their fragments for copying or opening footer links in another tab.
+  const mast = document.querySelector('.mast')!;
+  const lang = mast.querySelector<HTMLAnchorElement>('[data-lang]')!;
+  const pairs = [...document.querySelectorAll<HTMLAnchorElement>('.site-index a:not([data-top])')].map(
+    (link) => {
+      const source = link.hreflang
+        ? lang
+        : [...mast.querySelectorAll<HTMLAnchorElement>('a')].find(
+            (a) => a.pathname === link.pathname && a.origin === link.origin,
+          );
+      return { link, source };
+    },
+  );
+  function sync() {
+    for (const { link, source } of pairs) if (source) link.hash = source.hash;
+  }
+  sync();
+  new MutationObserver(sync).observe(mast, { attributes: true, subtree: true, attributeFilter: ['href'] });
+</script>
