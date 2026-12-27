@@ -1,0 +1,26 @@
+---
+interface Props {
+  stacked?: boolean;
+}
+const { stacked = false } = Astro.props;
+---
+
+<span class:list={['logo', { stacked }]} aria-hidden="true"></span>
+
+<style>
+  .logo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1086 / 276;
+    background: url('/brand/horizontal-night.webp') center / contain no-repeat;
+  }
+  :global(html.light) .logo:not(.stacked),
+  :global(.parchment) .logo {
+    background-image: url('/brand/horizontal-day.webp');
+  }
+  /* The horizon stays dark even when the reader chooses light pages. */
+  .logo.stacked {
+    aspect-ratio: 472 / 424;
+    background-image: url('/brand/signature-night.webp');
+  }
+</style>

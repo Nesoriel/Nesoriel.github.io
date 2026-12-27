@@ -1,6 +1,5 @@
 ---
-import IslandMark from './atlas/IslandMark.astro';
-import Wordmark from './atlas/Wordmark.astro';
+import Logo from './atlas/Logo.astro';
 import Star from './atlas/Star.astro';
 import Icon from './NavIcon.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
@@ -28,8 +27,8 @@ const home = path === '/';
     <div class="graduations" aria-hidden="true"><Star /></div>
     <div class="index-grid">
       <a class="signature" href={localizedPath(locale, '/')} aria-label={t.header.homeLabel}>
-        <IslandMark />
-        <div><Wordmark letterId="index-letter-e" /><p>{t.header.labLabel}</p></div>
+        <Logo />
+        <p>{t.header.labLabel}</p>
       </a>
       <nav aria-label={t.footer.navLabel}>
         {

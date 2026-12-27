@@ -35,21 +35,8 @@
   gap: 24px;
 }
 .signature {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  width: max-content;
-  --sun: var(--color-site-accent);
-  --island: var(--color-site-cyan);
-}
-.signature > svg {
-  width: 76px;
-}
-.signature .wordmark {
-  width: 168px;
-}
-.signature .lodestar {
-  color: var(--color-site-accent);
+  width: 244px;
+  text-align: center;
 }
 .signature p {
   margin-top: 10px;
@@ -136,13 +123,7 @@
     grid-template-columns: 235px 1fr;
   }
   .signature {
-    gap: 12px;
-  }
-  .signature > svg {
-    width: 55px;
-  }
-  .signature .wordmark {
-    width: 144px;
+    width: 210px;
   }
   .signature p {
     font-size: 13px;

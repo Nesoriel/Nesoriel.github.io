@@ -1,8 +1,7 @@
 ---
 import { localizedPath, type Locale } from '../config/site';
 import { getUi } from '../i18n/ui';
-import Wordmark from './atlas/Wordmark.astro';
-import IslandMark from './atlas/IslandMark.astro';
+import Logo from './atlas/Logo.astro';
 import Icon from './NavIcon.astro';
 import ThemeToggle from './ThemeToggle.astro';
 interface Props {
@@ -28,7 +27,7 @@ const links = t.nav.map((link) =>
 >
   <div class="curtain" aria-hidden="true" hidden></div>
   <a class="brand" href={localizedPath(locale, '/')} aria-label={t.header.homeLabel}>
-    {home ? <IslandMark /> : <Wordmark />}
+    <Logo stacked={home} />
   </a>
   <nav aria-label={t.header.navLabel}>
     {

@@ -54,7 +54,10 @@ summary {
   opacity: 0.8;
 }
 .brand {
-  width: clamp(135px, 11vw, 202px);
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  width: clamp(160px, 13vw, 220px);
 }
 .mast nav {
   display: flex;
@@ -82,10 +85,7 @@ summary {
   display: none;
 }
 .horizon .brand {
-  width: auto;
-}
-.horizon .brand svg {
-  width: clamp(56px, min(5vw, 7.6svh), 92px);
+  width: clamp(68px, min(6vw, 9.6svh), 108px);
 }
 .horizon nav {
   padding-top: 0.8svh;
@@ -299,11 +299,11 @@ summary {
   .narrow {
     display: block;
   }
-  .horizon .brand svg {
-    width: 55px;
+  .horizon .brand {
+    width: clamp(60px, 18vw, 66px);
   }
   .brand {
-    width: 114px;
+    width: 148px;
   }
   .horizon nav {
     padding-top: 0;
