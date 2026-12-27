@@ -46,7 +46,7 @@ export const siteConfig = {
   icpRecord: import.meta.env.ICP_RECORD ?? '',
   psbRecord: import.meta.env.PSB_RECORD ?? '',
   description:
-    'Nesoriel is an open-source software lab building durable tools, static web systems, and deployment infrastructure.',
+    'Nesoriel is an open-source software lab building tools for Linux operations, software testing and customer support.',
 } as const;
 
 export const absoluteUrl = (path = '/') => new URL(path, `${siteConfig.url}/`).toString();

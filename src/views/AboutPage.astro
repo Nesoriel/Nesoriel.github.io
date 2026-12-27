@@ -1,6 +1,6 @@
 ---
 import PageHeader from '../components/PageHeader.astro';
-import type { Locale } from '../config/site';
+import { localizedPath, type Locale } from '../config/site';
 import { getUi } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
@@ -14,13 +14,26 @@ const t = getUi(locale);
 
 <BaseLayout locale={locale} title={t.about.title} description={t.about.description} canonicalPath="/about/">
   <PageHeader eyebrow={t.about.eyebrow} title={t.about.heading} description={t.about.intro} />
-  <img class="mx-auto mb-10 w-full max-w-7xl" src="/atlas/ridge.webp" alt="" width="1680" height="560"/>
-  <section class="mx-auto grid w-full max-w-7xl gap-5 px-5 pb-20 sm:px-6 md:grid-cols-2 lg:grid-cols-3 lg:px-8">
-    {t.about.principles.map(([title, text]) => (
-      <article class="surface-card rounded-lg p-6">
-        <h2 class="text-xl font-semibold tracking-[-0.025em]">{title}</h2>
-        <p class="mt-4 text-sm leading-7 text-site-muted">{text}</p>
-      </article>
-    ))}
+  <img class="mx-auto mb-10 w-full max-w-7xl" src="/atlas/ridge.webp" alt="" width="1680" height="560" />
+  <section class="mx-auto grid w-full max-w-7xl gap-10 px-5 pb-20 sm:px-6 md:grid-cols-2 lg:px-8">
+    <div>
+      <h2 class="text-2xl">{t.about.join}</h2>
+      <p class="my-4 leading-7 text-site-muted">{t.about.contribute}</p>
+      <a class="text-site-accent" href={localizedPath(locale, '/projects/') + '#directory'}
+        >{t.projects.heading} →</a
+      >
+    </div>
+    <div>
+      <h2 class="text-2xl">{t.about.archives}</h2>
+      <div class="mt-4 flex flex-wrap gap-5 text-site-accent">
+        <a href={localizedPath(locale, '/notes/')}>{t.notes.title} →</a>
+        <a href={localizedPath(locale, '/pulse/')}>{t.pulse.title} →</a>
+      </div>
+      <div class="mt-5 flex flex-wrap gap-5 text-sm text-site-muted">
+        <a href={localizedPath(locale, '/projects/lwe/')}>LWE</a>
+        <a href={localizedPath(locale, '/projects/proxio/')}>Proxio</a>
+        <a href={localizedPath(locale, '/projects/nesoriel-site/')}>Nesoriel Site</a>
+      </div>
+    </div>
   </section>
 </BaseLayout>

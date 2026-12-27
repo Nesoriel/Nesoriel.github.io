@@ -1,0 +1,34 @@
+---
+import { announcements } from '../data/announcements';
+import type { Locale } from '../config/site';
+import { getUi } from '../i18n/ui';
+interface Props {
+  locale: Locale;
+  preview?: boolean;
+}
+const { locale, preview } = Astro.props;
+const t = getUi(locale).announcements;
+const Heading = preview ? 'h3' : 'h2';
+---
+
+{!announcements.length && <p class="border-t border-site-border py-6 text-site-muted">{t.empty}</p>}
+{
+  announcements.slice(0, preview ? 3 : undefined).map((item) => (
+    <article id={'notice-' + item.number} class="border-t border-site-border py-6 wrap-anywhere">
+      <time class="text-sm text-site-subtle" datetime={item.date}>
+        {item.date.slice(0, 10)} UTC
+      </time>
+      <Heading class="my-3 text-2xl" dir="auto">
+        {item.title}
+      </Heading>
+      {item.summary && (
+        <p class="leading-7 text-site-muted" dir="auto">
+          {item.summary}
+        </p>
+      )}
+      <a class="inline-block py-3 text-site-accent" href={item.source}>
+        {t.source} ↗
+      </a>
+    </article>
+  ))
+}

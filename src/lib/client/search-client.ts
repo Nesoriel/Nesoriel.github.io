@@ -73,6 +73,14 @@ export function setupSearchClient(rootSelector = '[data-search-root]') {
     const render = () => {
       const query = normalize(input.value);
       const filtered = query ? items.filter((item) => includesQuery(item, query)) : items;
+      if (query) {
+        // A release should precede changes that only mention its version in passing.
+        const rank = (item: SearchItem) => {
+          const title = normalize(item.title);
+          return title === query ? 2 : Number(title.includes(query));
+        };
+        filtered.sort((a, b) => rank(b) - rank(a));
+      }
 
       results.replaceChildren(...filtered.map(renderResult));
       if (query) {

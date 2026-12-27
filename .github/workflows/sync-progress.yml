@@ -1,0 +1,79 @@
+name: Sync public progress and announcements
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: sync-project-progress
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      discussions: read
+    outputs:
+      changed: ${{ steps.save.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test selection and failure handling
+        run: node --test scripts/github-progress.test.mjs scripts/github-announcements.test.mjs
+      - name: Read public project changes
+        id: progress
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/sync-progress.mjs
+      - name: Read organization announcements
+        id: announcements
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          DISCUSSIONS_TOKEN: ${{ secrets.DISCUSSIONS_TOKEN || github.token }}
+        run: node scripts/sync-announcements.mjs
+      - name: Report incomplete sync
+        if: steps.progress.outcome == 'failure' || steps.announcements.outcome == 'failure'
+        run: |
+          echo "::warning::Check source access. A failed source retains its previous snapshot."
+          if [[ "${{ steps.progress.outcome }}" == failure && "${{ steps.announcements.outcome }}" == failure ]]; then
+            exit 1
+          fi
+      - name: Save only changed evidence
+        id: save
+        run: |
+          git add -- src/data/github-progress.json src/data/announcements.json
+          if git diff --cached --quiet; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: refresh public site snapshots'
+          git push origin HEAD:main
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: refresh
+    if: needs.refresh.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      sync_cnb: true
+    secrets:
+      CNB_TOKEN: ${{ secrets.CNB_TOKEN }}

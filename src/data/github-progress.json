@@ -1,0 +1,144 @@
+{
+  "astralith": {
+    "syncedAt": "2026-12-27T22:00:34.358Z",
+    "events": [
+      {
+        "kind": "commit",
+        "date": "2026-06-28T06:43:13Z",
+        "ref": "a4732af",
+        "title": "feat: polish v1.0.9 workbench quality",
+        "source": "https://github.com/Nesoriel/astralith/commit/a4732af6d05d9e0cabc7fc4dc524809ce314102e"
+      },
+      {
+        "kind": "release",
+        "date": "2026-06-28T02:46:46Z",
+        "ref": "v1.0.8",
+        "title": "v1.0.8",
+        "source": "https://github.com/Nesoriel/astralith/releases/tag/v1.0.8"
+      },
+      {
+        "kind": "release",
+        "date": "2026-06-28T01:01:16Z",
+        "ref": "v1.0.5",
+        "title": "v1.0.5",
+        "source": "https://github.com/Nesoriel/astralith/releases/tag/v1.0.5"
+      },
+      {
+        "kind": "release",
+        "date": "2026-06-27T22:32:41Z",
+        "ref": "v1.0.0",
+        "title": "v1.0.0",
+        "source": "https://github.com/Nesoriel/astralith/releases/tag/v1.0.0"
+      },
+      {
+        "kind": "release",
+        "date": "2026-06-27T16:56:58Z",
+        "ref": "v0.5.0",
+        "title": "v0.5.0",
+        "source": "https://github.com/Nesoriel/astralith/releases/tag/v0.5.0"
+      },
+      {
+        "kind": "release",
+        "date": "2026-06-23T04:27:52Z",
+        "ref": "v0.2.2",
+        "title": "v0.2.2",
+        "source": "https://github.com/Nesoriel/astralith/releases/tag/v0.2.2"
+      },
+      {
+        "kind": "release",
+        "date": "2026-06-22T13:04:03Z",
+        "ref": "v0.1.0",
+        "title": "v0.1.0",
+        "source": "https://github.com/Nesoriel/astralith/releases/tag/v0.1.0"
+      }
+    ]
+  },
+  "vardiel": {
+    "syncedAt": "2026-12-27T22:00:36.608Z",
+    "events": [
+      {
+        "kind": "merged",
+        "date": "2026-09-02T09:33:06Z",
+        "ref": "PR #34",
+        "title": "docs: refocus Vardiel on fast autonomous Linux recovery",
+        "source": "https://github.com/Nesoriel/vardiel/pull/34"
+      },
+      {
+        "kind": "merged",
+        "date": "2026-07-16T08:22:26Z",
+        "ref": "PR #15",
+        "title": "Add bounded privacy-aware Loki diagnostics",
+        "source": "https://github.com/Nesoriel/vardiel/pull/15"
+      }
+    ]
+  },
+  "vigilia": {
+    "syncedAt": "2026-12-27T22:00:38.549Z",
+    "events": [
+      {
+        "kind": "draft",
+        "date": "2026-08-02T12:22:10Z",
+        "ref": "PR #9",
+        "title": "fix: support Noctalia lock lifecycle",
+        "source": "https://github.com/Nesoriel/vigilia/pull/9"
+      },
+      {
+        "kind": "merged",
+        "date": "2026-08-02T10:26:48Z",
+        "ref": "PR #7",
+        "title": "fix: record negotiated Motion capture format",
+        "source": "https://github.com/Nesoriel/vigilia/pull/7"
+      },
+      {
+        "kind": "merged",
+        "date": "2026-08-02T09:05:21Z",
+        "ref": "PR #6",
+        "title": "fix: prevent partial installs when dependencies are unavailable",
+        "source": "https://github.com/Nesoriel/vigilia/pull/6"
+      }
+    ]
+  },
+  "nivora": {
+    "syncedAt": "2026-12-27T22:00:40.550Z",
+    "events": [
+      {
+        "kind": "merged",
+        "date": "2026-07-16T11:49:48Z",
+        "ref": "PR #10",
+        "title": "feat: add executable production acceptance suite",
+        "source": "https://github.com/Nesoriel/nivora/pull/10"
+      },
+      {
+        "kind": "merged",
+        "date": "2026-07-16T11:26:09Z",
+        "ref": "PR #9",
+        "title": "feat: add durable conversations and sanitized audit storage",
+        "source": "https://github.com/Nesoriel/nivora/pull/9"
+      }
+    ]
+  },
+  "autoqa": {
+    "syncedAt": "2026-12-27T22:00:42.230Z",
+    "events": [
+      {
+        "kind": "design",
+        "date": "2026-07-06T08:28:57Z",
+        "ref": "65f049e",
+        "title": "docs: add basic site config example",
+        "source": "https://github.com/Nesoriel/autoqa/commit/65f049efc4613b5600d692c34d026f2c8c4e63ab"
+      }
+    ]
+  },
+  "neurolink": {
+    "syncedAt": "2026-12-27T22:00:43.848Z",
+    "events": [
+      {
+        "kind": "commit",
+        "date": "2026-06-16T16:06:56Z",
+        "ref": "c70ba93",
+        "title": "feat: add interactive player lookup TUI",
+        "source": "https://github.com/Nesoriel/neurolink/commit/c70ba939b4aafce71f60aeaa4ae952389648e7f1"
+      }
+    ]
+  }
+}

@@ -2,7 +2,8 @@
 import { render } from 'astro:content';
 import { islands } from '../lib/atlas/islands';
 import Strata from '../components/atlas/Strata.astro';
-import StatusPill from '../components/StatusPill.astro';
+import Changes from '../components/Changes.astro';
+import { progressFor } from '../lib/progress';
 import TagPill from '../components/TagPill.astro';
 import { localizedPath, type Locale } from '../config/site';
 import { getUi } from '../i18n/ui';
@@ -15,37 +16,120 @@ interface Props {
 }
 
 const { locale, project } = Astro.props;
+const events = progressFor(project);
 const layered = project.data.slug === 'astralith';
 const island = islands.indexOf(project.data.slug);
 const Title = layered ? 'h2' : 'h1';
 const t = getUi(locale);
 const { Content } = await render(project);
-const linkHref = (href: string) => href.startsWith('/') ? localizedPath(locale, href) : href;
+const linkHref = (href: string) => (href.startsWith('/') ? localizedPath(locale, href) : href);
 ---
 
-<BaseLayout locale={locale} title={project.data.title} description={project.data.description} type="article" canonicalPath={`/projects/${project.data.slug}/`}>
+<BaseLayout
+  locale={locale}
+  title={project.data.title}
+  description={project.data.longDescription ?? project.data.description}
+  type="article"
+  canonicalPath={`/projects/${project.data.slug}/`}
+>
   {layered && <Strata project={project} locale={locale} />}
-  <article class="mx-auto grid w-full max-w-7xl gap-10 px-5 py-20 sm:px-6 lg:grid-cols-[1fr_20rem] lg:px-8">
+  <article
+    class="mx-auto grid w-full max-w-7xl gap-10 px-5 py-10 sm:py-20 sm:px-6 lg:grid-cols-[1fr_20rem] lg:px-8"
+  >
     <div>
-      {!layered && <a class="mb-6 block text-site-accent" href={localizedPath(locale, "/projects/") + (island < 0 ? "#directory" : "#" + project.data.slug)}>← {locale === "en" ? "Project atlas" : "项目海图"}</a>}
+      {
+        !layered && (
+          <a
+            class="mb-6 block text-site-accent"
+            href={localizedPath(locale, '/projects/') + (island < 0 ? '#directory' : '#' + project.data.slug)}
+          >
+            ← {island < 0 ? t.projects.heading : locale === 'en' ? 'Project atlas' : '项目海图'}
+          </a>
+        )
+      }
       <div class="mb-5 flex flex-wrap gap-3">
-        <StatusPill status={project.data.status} locale={locale} />
-        {project.data.featured && <span class="rounded-full border border-site-accent/30 bg-site-accent/10 px-2.5 py-1 text-xs text-site-accent">{t.common.featured}</span>}
+        {!events.length && <span class="text-site-subtle">{t.about.archives}</span>}
+        {
+          project.data.featured && (
+            <span class="rounded-full border border-site-accent/30 bg-site-accent/10 px-2.5 py-1 text-xs text-site-accent">
+              {t.common.featured}
+            </span>
+          )
+        }
       </div>
       <Title class="text-4xl font-semibold tracking-[-0.04em] sm:text-6xl">{project.data.title}</Title>
-      <p class="mt-6 max-w-3xl text-lg leading-8 text-site-muted">{project.data.longDescription ?? project.data.description}</p>
-      {!layered && project.data.repoUrl && <a class="mt-6 inline-block border-b text-site-accent" href={project.data.repoUrl}>GitHub ↗</a>}
+      <p class="mt-6 max-w-3xl text-lg leading-8 text-site-muted">
+        {project.data.longDescription ?? project.data.description}
+      </p>
+      {
+        !layered && project.data.repoUrl && (
+          <a class="mt-6 inline-block border-b text-site-accent" href={project.data.repoUrl}>
+            GitHub ↗
+          </a>
+        )
+      }
+      {
+        events.length > 0 && (
+          <section class="mt-10 border-y border-site-border py-6">
+            <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 class="text-2xl">{t.progress.title}</h2>
+              <a
+                class="text-site-accent"
+                href={localizedPath(locale, '/progress/') + '#' + project.data.slug + '-progress'}
+              >
+                {t.progress.history} →
+              </a>
+            </div>
+            <Changes events={events} locale={locale} compact inProject />
+          </section>
+        )
+      }
       <div class="prose-content mt-12"><Content /></div>
     </div>
     <aside class="lg:sticky lg:top-24 lg:self-start">
       <div class="surface-card rounded-lg p-6 text-sm text-site-muted">
-        {project.data.updatedAt && <p>{t.common.updated}: {formatDate(project.data.updatedAt, locale)}</p>}
-        <div class="mt-5 flex flex-wrap gap-2">{project.data.techStack.map((item) => <TagPill label={item} />)}</div>
-        <div class="mt-4 flex flex-wrap gap-2">{project.data.tags.map(tag=><TagPill label={tag}/>)}</div>
+        {
+          project.data.updatedAt && (
+            <p>
+              {t.common.updated}: {formatDate(project.data.updatedAt, locale)}
+            </p>
+          )
+        }
+        <div class="mt-5 flex flex-wrap gap-2">
+          {project.data.techStack.map((item) => <TagPill label={item} />)}
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2">{project.data.tags.map((tag) => <TagPill label={tag} />)}</div>
         <div class="mt-6 flex flex-col gap-3">
-          {layered && project.data.repoUrl && <a class="focus-ring rounded-md border border-site-border px-4 py-2 hover:text-site" href={linkHref(project.data.repoUrl)}>{t.common.repository}</a>}
-          {project.data.demoUrl && <a class="focus-ring rounded-md border border-site-border px-4 py-2 hover:text-site" href={linkHref(project.data.demoUrl)}>{t.common.demo}</a>}
-          {project.data.docsUrl && <a class="focus-ring rounded-md border border-site-border px-4 py-2 hover:text-site" href={linkHref(project.data.docsUrl)}>{t.common.docs}</a>}
+          {
+            layered && project.data.repoUrl && (
+              <a
+                class="focus-ring rounded-md border border-site-border px-4 py-2 hover:text-site"
+                href={linkHref(project.data.repoUrl)}
+              >
+                {t.common.repository}
+              </a>
+            )
+          }
+          {
+            project.data.demoUrl && (
+              <a
+                class="focus-ring rounded-md border border-site-border px-4 py-2 hover:text-site"
+                href={linkHref(project.data.demoUrl)}
+              >
+                {t.common.demo}
+              </a>
+            )
+          }
+          {
+            project.data.docsUrl && (
+              <a
+                class="focus-ring rounded-md border border-site-border px-4 py-2 hover:text-site"
+                href={linkHref(project.data.docsUrl)}
+              >
+                {t.common.docs}
+              </a>
+            )
+          }
         </div>
       </div>
     </aside>

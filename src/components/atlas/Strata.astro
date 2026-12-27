@@ -1,7 +1,7 @@
 ---
 import { localizedPath, type Locale } from '../../config/site';
 import type { ProjectEntry } from '../../lib/content';
-import snapshot from '../../data/astralith.json';
+import { astralith, releaseSummary } from '../../lib/releases';
 import coasts from '../../data/coasts.json';
 import Star from './Star.astro';
 import Dial from './Dial.astro';
@@ -13,29 +13,12 @@ interface Props {
 }
 const { locale, project } = Astro.props,
   cn = locale === 'zh-cn';
-const releases = snapshot.releases;
+const releases = astralith.releases;
 const focus = Math.max(
   0,
   releases.findIndex((r) => r.tag === 'v1.0.0'),
 );
-const summaries: Record<string, [string, string]> = {
-  'v0.1.0': ['搭起运维服务和控制台的基础框架。', 'Introduced the FastAPI service and Vue console.'],
-  'v0.2.2': ['完善任务执行流程并修复稳定性问题。', 'Refined job execution and fixed stability issues.'],
-  'v0.5.0': ['加入登录、写入鉴权和定时任务。', 'Added sign-in, write authorization and scheduled tasks.'],
-  'v1.0.0': [
-    '新增 GitOps 仓库同步、差异预览与策略规划。',
-    'Added GitOps repository sync, diff previews and policy planning.',
-  ],
-  'v1.0.5': ['加入总览面板，完善各项工作台。', 'Added a dashboard overview and completed the workbenches.'],
-  'v1.0.8': ['优化工作台的操作反馈。', 'Improved feedback on workbench actions.'],
-};
-const summary = (r: (typeof releases)[number]) =>
-  summaries[r.tag]?.[cn ? 0 : 1] ??
-  (r.title !== r.tag
-    ? r.title
-    : cn
-      ? '查看此版本的完整发布说明。'
-      : 'Read the full release notes for this version.');
+const summary = (r: (typeof releases)[number]) => releaseSummary(r, locale);
 const anchor = (tag: string) => '#' + encodeURIComponent(tag);
 ---
 
@@ -118,7 +101,7 @@ const anchor = (tag: string) => '#' + encodeURIComponent(tag);
   <h2 class="text-3xl">{cn ? '发布记录' : 'Release history'}</h2>
   <p class="my-4 text-sm text-site-muted">
     <a href={project.data.repoUrl + '/releases'}>GitHub Releases ↗</a> · {cn ? '快照日期' : 'Snapshot'}
-    {snapshot.checkedOn} UTC
+    {astralith.syncedAt.slice(0,10)} UTC
   </p>
   {
     releases.map((r) => (

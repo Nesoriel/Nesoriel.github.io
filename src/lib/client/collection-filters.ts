@@ -70,9 +70,9 @@ export function setupCollectionFilters(rootSelector = '[data-filter-root]') {
       });
 
       if (liveRegion) {
-        const label = root.dataset.filterLabel ?? 'items';
-        const locale = root.dataset.filterLocale ?? 'en';
-        liveRegion.textContent = locale === 'zh-cn' ? `${visibleCount} ${label}` : `Showing ${visibleCount} ${label}`;
+        const { filterLocale, filterLabel, filterSingular } = root.dataset;
+        const label = visibleCount === 1 && filterSingular ? filterSingular : filterLabel;
+        liveRegion.textContent = `${filterLocale === 'en' ? 'Showing ' : ''}${visibleCount} ${label}`;
       }
 
       if (emptyState) {

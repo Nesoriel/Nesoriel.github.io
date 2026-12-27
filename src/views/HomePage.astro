@@ -1,13 +1,14 @@
 ---
-import NoteListItem from '../components/NoteListItem.astro';
+import ProgressList from '../components/ProgressList.astro';
+import { announcements } from '../data/announcements';
+import Notices from '../components/Notices.astro';
 import Wordmark from '../components/atlas/Wordmark.astro';
 import Star from '../components/atlas/Star.astro';
 import { localizedPath, type Locale } from '../config/site';
 import { getUi } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getPublicProjects, getPublishedNotes } from '../lib/content';
+import { portfolio } from '../lib/progress';
 import { chartProjects } from '../lib/atlas/islands';
-import { getLatestPulse } from '../lib/pulse';
 import '../styles/sea.css';
 interface Props {
   locale: Locale;
@@ -15,7 +16,14 @@ interface Props {
 const { locale } = Astro.props;
 const t = getUi(locale),
   cn = locale === 'zh-cn';
-const projects = chartProjects(await getPublicProjects(locale));
+const entries = await portfolio(locale);
+const projects = chartProjects(entries.map(({ project }) => project));
+const highlights = new Map(
+  entries.map(({ project, events }) => [
+    project.data.slug,
+    events.find((event) => event.kind === 'release') ?? events[0],
+  ]),
+);
 // Positions in the final composition, in thousandths. The portrait crop
 // moves Vardiel from the lighthouse to the eastern ridge.
 const landings = [
@@ -24,8 +32,6 @@ const landings = [
   { wide: [249, 609], narrow: [84, 486] },
 ];
 const atlas = localizedPath(locale, '/projects/');
-const notes = (await getPublishedNotes(locale)).slice(0, 3);
-const latest = getLatestPulse();
 ---
 
 <BaseLayout locale={locale} title={t.home.title} canonicalPath="/">
@@ -50,9 +56,7 @@ const latest = getLatestPulse();
     </svg>
     <h1><Wordmark /></h1>
     <p class="subtitle">
-      <span class="wide">{cn ? '为 Linux 做运维与诊断工具' : 'Linux operations and diagnostics'}</span><span
-        class="narrow">{t.header.labLabel}</span
-      >
+      {cn ? '开源运维与开发工具' : 'Open-source DevOps tools'}
     </p>
     <div class="landings" role="group" aria-label={cn ? '点亮项目航灯' : 'Light a project beacon'}>
       {
@@ -94,14 +98,28 @@ const latest = getLatestPulse();
     <div class="shore">
       <p class="destination" role="status" aria-atomic="true">
         {
-          projects.map(({ slug, title, description }) => (
-            <span data-purpose={slug} hidden>
-              <strong>{title}</strong> {description}
-            </span>
-          ))
+          projects.map(({ slug, title, description }) => {
+            const event = highlights.get(slug)!;
+            return (
+              <span data-purpose={slug} hidden>
+                <strong>{title}</strong> {description}
+                <a class="wide" href={localizedPath(locale, '/progress/') + '#' + slug + '-progress'}>
+                  {t.progress.kinds[event.kind]} · {event.ref} →
+                </a>
+              </span>
+            );
+          })
         }
       </p>
-      <a class="explore" href={atlas}>{cn ? '探索项目' : 'Explore projects'} ↘</a>
+      <a class="explore" href={atlas}
+        ><span class="wide">{cn ? '探索项目' : 'Explore projects'}</span><span class="narrow"
+          >{t.projects.title}</span
+        > ↘</a
+      >
+      <div class="shortcuts narrow">
+        <a href={localizedPath(locale, '/progress/')}>{cn ? '开发进度' : 'Progress'}</a>
+        <a href={localizedPath(locale, '/announcements/')}>{cn ? '公告' : 'Notices'}</a>
+      </div>
       <nav aria-label={t.projects.title}>
         {
           projects.map(({ slug, title, description }, i) => (
@@ -136,7 +154,7 @@ const latest = getLatestPulse();
         const water = sea.querySelector('.water');
         sea.addEventListener('pointerdown', (e) => {
           if (e.pointerType === 'touch' || !e.isPrimary || e.button !== 0) return;
-          if (!e.target.matches('.sea, .shore, .shore nav, .mooring')) return;
+          if (!e.target.matches('.sea, .shore, .shore nav, .mooring, .shortcuts')) return;
           const { top, bottom } = water.getBoundingClientRect();
           if (e.clientY < top || e.clientY >= bottom) return;
           // Suppress native selection at its origin. Capture ends on up or cancel.
@@ -149,6 +167,7 @@ const latest = getLatestPulse();
         const purposes = sea.querySelectorAll('[data-purpose]');
         const courses = sea.querySelectorAll('[data-course]');
         const explore = sea.querySelector('.explore');
+        const progress = sea.querySelector('.shortcuts a');
         const links = [
           explore,
           document.querySelector('[data-lang]'),
@@ -158,6 +177,7 @@ const latest = getLatestPulse();
           if (!lamps.some((a) => a.dataset.lamp === slug)) slug = '';
           if (write && sea.dataset.selected === slug) return;
           sea.dataset.selected = slug;
+          progress.hash = slug ? slug + '-progress' : '';
           for (const link of links) link.hash = slug;
           lamps.forEach((lamp, i) => {
             const on = lamp.dataset.lamp === slug;
@@ -212,19 +232,29 @@ const latest = getLatestPulse();
       })();
     </script>
   </section>
-  <section class="mx-auto max-w-6xl px-6 py-16">
-    <div class="mb-8 flex flex-wrap items-baseline justify-between gap-4">
-      <h2 class="text-3xl">{t.home.notesTitle}</h2>
-      {
-        latest && (
-          <a class="text-site-accent" href={localizedPath(locale, '/pulse/')}>
-            Pulse · {latest.date} ↗
-          </a>
-        )
-      }
-    </div>
-    {notes.map((note) => <NoteListItem note={note} locale={locale} />)}
-  </section>
+  <div class="mx-auto max-w-6xl px-6 py-8 sm:py-12">
+    <section class="mb-8 border-b border-site-border pb-4 sm:mb-10">
+      <div class="flex flex-wrap items-center justify-between gap-x-4">
+        <h2 class="text-2xl sm:text-3xl">{cn ? t.announcements.title : 'Notices'}</h2>
+        {
+          !announcements.length && (
+            <p class="order-last w-full text-site-muted sm:order-none sm:w-auto sm:flex-1 sm:pl-4">
+              {t.announcements.empty}
+            </p>
+          )
+        }
+        <a class="py-3 text-site-accent" href={localizedPath(locale, '/announcements/')}>{t.home.all} →</a>
+      </div>
+      {!!announcements.length && <Notices locale={locale} preview />}
+    </section>
+    <section>
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-x-2">
+        <h2 class="text-3xl">{cn ? t.progress.title : 'Progress'}</h2>
+        <a class="py-3 text-site-accent" href={localizedPath(locale, '/progress/')}>{t.home.all} →</a>
+      </div>
+      <ProgressList locale={locale} preview />
+    </section>
+  </div>
 </BaseLayout>
 <script>
   const sea = document.querySelector<HTMLImageElement>('#seascape')!;

@@ -1,50 +1,20 @@
 ---
-import { formatDate, type NoteEntry, type ProjectEntry } from '../lib/content';
-import { localizedPath, type Locale } from '../config/site';
+import type { Locale } from '../config/site';
 import { getUi } from '../i18n/ui';
-import { formatPulseDate, localizePulseSummary, type PulseEntry } from '../lib/pulse';
-
+import { indexItems } from '../lib/indexes';
 interface Props {
-  projects?: ProjectEntry[];
-  notes?: NoteEntry[];
-  pulses?: PulseEntry[];
   locale: Locale;
 }
-
-const {
-  projects = [],
-  notes = [],
-  pulses = [],
-  locale,
-} = Astro.props;
+const { locale } = Astro.props;
 const t = getUi(locale);
-
-const searchItems = [
-  ...projects.map((project) => ({
-    title: project.data.title,
-    href: localizedPath(locale, `/projects/${project.data.slug}/`),
-    description: project.data.description,
-    type: t.search.projectType,
-    meta: [t.status[project.data.status], project.data.updatedAt ? `${t.common.updated} ${formatDate(project.data.updatedAt, locale)}` : undefined].filter(Boolean).join(' · '),
-    terms: [...project.data.tags, ...project.data.techStack, project.data.status],
-  })),
-  ...notes.map((note) => ({
-    title: note.data.title,
-    href: localizedPath(locale, `/notes/${note.data.slug}/`),
-    description: note.data.description,
-    type: t.search.noteType,
-    meta: [note.data.category, formatDate(note.data.publishedAt, locale)].join(' · '),
-    terms: [...note.data.tags, note.data.category],
-  })),
-  ...pulses.map((pulse) => ({
-    title: `${t.pulse.detailTitle} ${formatPulseDate(pulse.date, locale)}`,
-    href: localizedPath(locale, `/pulse/${pulse.date}/`),
-    description: localizePulseSummary(pulse, locale),
-    type: t.search.pulseType,
-    meta: [pulse.date, `${pulse.metrics.totalActivities} ${t.pulse.metrics.totalActivities}`].join(' · '),
-    terms: ['pulse', pulse.date, ...pulse.highlights, ...pulse.repositories.map((repo) => repo.name)],
-  })),
-];
+const searchItems = (await indexItems(locale)).map((item) => ({
+  title: item.title,
+  description: item.description,
+  href: item.href,
+  type: item.label,
+  meta: item.meta,
+  terms: [...item.tags, ...('highlights' in item ? [...item.highlights, ...item.repositories] : [])],
+}));
 ---
 
 <section
@@ -75,7 +45,8 @@ const searchItems = [
     </label>
 
     <p class="mt-4 text-sm text-site-subtle" aria-live="polite" data-search-summary>
-      {searchItems.length} {t.search.searchable}
+      {searchItems.length}
+      {t.search.searchable}
     </p>
   </div>
 

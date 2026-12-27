@@ -5,7 +5,7 @@ Nesoriel 是一个基于 **Astro + TypeScript + Tailwind CSS + MDX** 构建的�
 - `https://nesoriel.com`：全球站，部署到 GitHub Pages
 - `https://nesoriel.cn`：中国大陆站，部署到 EdgeOne Pages
 
-这两个域名对应的是 **同一个 Nesoriel 官方网站**，必须共享相同的主内容、项目作品集、技术笔记与组织身份。`nesoriel.com` 的无前缀路径默认英文，`nesoriel.cn` 的无前缀路径默认简体中文；两个域名都同时生成 `/en/` 与 `/zh-cn/` 路径并支持语言切换。
+这两个域名对应的是 **同一个 Nesoriel 官方网站**，共享项目目录、开发进度、组织公告和历史存档。`nesoriel.com` 的无前缀路径默认英文，`nesoriel.cn` 的无前缀路径默认简体中文；两个域名都同时生成 `/en/` 与 `/zh-cn/` 路径并支持语言切换。
 
 ---
 
@@ -14,7 +14,7 @@ Nesoriel 是一个基于 **Astro + TypeScript + Tailwind CSS + MDX** 构建的�
 圆弧、金星和群岛延续组织头像的视觉意象。首页的夜海与项目页的象牙色海图保留固定画面配色，正文、目录、菜单与页脚跟随深色、浅色或系统主题。海图航线连接本期精选，组织的其他项目保留在 `/projects/#directory`。
 
 - 三岛按 Astralith、Vardiel、Vigilia 排列。修改精选时同步维护 `src/lib/atlas/islands.ts`、双语项目条目和 `Atlas.astro` 的锚点。`public/atlas/chart.webp` 与 `src/data/coasts.json` 使用同一套 1254 × 1254 坐标，海岸采用绝对 M/L/Z 路径。`relief.ts` 中的山脊点记录横坐标、纵坐标和相对高度。
-- 正常构建只读取 `src/data/astralith.json`。要刷新，先运行 `pnpm collect:releases` 并检查差异。脚本匿名分页读取 [GitHub Releases](https://github.com/Nesoriel/astralith/releases)，排除草稿和预发布，按 UTC 时间从早到晚生成地层。为新标签在 `Strata.astro` 补充核验过的中英摘要。缺少译文时使用发布标题或原文入口。
+- 地层与进度页共用 `src/data/github-progress.json`。Astralith 的正式发布按时间从早到晚生成地层，排除草稿与预发布。运行 `pnpm collect:releases` 可单独刷新 Astralith 的进度与发布。可选的中英版本摘要放在 `src/lib/releases.ts`。
 - `/projects/#vardiel` 和 `/projects/astralith/#v1.0.0` 可直接分享。方向键切换岛屿与版本，时间轴支持拖动及 Home / End。无 WebGL 时保留 SVG 地层，无脚本时可沿锚点浏览完整发布列表。减少动态效果时跳过海浪和镜头。菜单可暂停海浪。
 - 维护时核对双域构建、语言链接、手机触控、禁用脚本的导航和原始发布地址。旧 LWE、Proxio 页面仅作历史索引，确认归属与项目用途后再补仓库链接。
 
@@ -36,9 +36,9 @@ Nesoriel 是一个基于 **Astro + TypeScript + Tailwind CSS + MDX** 构建的�
 
 本项目用于维护 Nesoriel 的官方静态网站，目标包括：
 
-- 展示组织介绍、项目作品集、Notes 与 Nesoriel Pulse
+- 展示组织项目、开发进度与正式公告，保留历史链接
 - 通过 Astro Content Collections 管理结构化内容
-- 通过脚本生成稳定的实验室活动数据
+- 从公开来源同步项目进度与组织公告
 - 以纯静态方式输出页面、RSS、Sitemap 与搜索索引
 - 静态生成英文与简体中文页面
 - 在全球站与中国大陆站之间复用相同主内容
@@ -103,6 +103,8 @@ scripts/
 /
 /projects/
 /projects/[slug]/
+/progress/
+/announcements/
 /notes/
 /notes/[slug]/
 /about/
@@ -112,6 +114,8 @@ scripts/
 /en/
 /en/projects/
 /en/projects/[slug]/
+/en/progress/
+/en/announcements/
 /en/notes/
 /en/notes/[slug]/
 /en/about/
@@ -121,6 +125,8 @@ scripts/
 /zh-cn/
 /zh-cn/projects/
 /zh-cn/projects/[slug]/
+/zh-cn/progress/
+/zh-cn/announcements/
 /zh-cn/notes/
 /zh-cn/notes/[slug]/
 /zh-cn/about/
@@ -266,13 +272,32 @@ PSB_RECORD=请替换为真实公安备案号，可选
 
 ## 7. 内容管理
 
-本项目通过 Astro Content Collections 和生成数据管理三类核心内容：
+项目目录、开发进度和组织公告在两域共享内容。旧工程记录与 Pulse 通过「关于」和搜索进入。存档仍保留原始地址。
 
-- Projects：项目作品集
-- Notes：记录（Records）与决策（Decisions）
-- Pulse：自动生成的实验室活动数据
+### 自动同步项目进度
 
-这三类内容都应在两个域名站点中保持一致的主展示逻辑，只有草稿、隐藏项与合规信息可以按规则处理。
+- 在 `scripts/github-progress.mjs` 的 `projects` 中维护官网展示的组织公开仓库白名单。双语 MDX 的 slug 必须等于仓库名。新增项要核对归属、用途和公开性，再运行 `pnpm sync:progress` 生成首份快照。隐藏或归档项目时也移除白名单项及其快照。当前项目缺少来源时构建会报错。
+- `scripts/sync-progress.mjs` 仅请求 GitHub REST API，检查仓库为 Nesoriel 所有、公开、非 fork。正式 Release 允许机器人代发。PR 仅使用目标为默认分支的合并成果和组织成员、所有者或协作者在同仓提出的公开工作。跳过依赖机器人、常规维护和重复合并提交。PR 与发布每页 100 条，最多 20 页，超限保留旧快照。
+- 每个项目保留正式发布、最多两条近期合并和一条开放提案。从默认分支最近 50 个提交里补充晚于最新合并或发布的首条有效变化。没有正式版时仍展示真实的 PR 或提交。首页与目录按类型摘要，`/progress/` 按项目展示时间线。点亮航灯后可以直达该项目进度。
+- 事件时间依次取实际发布、合并、提案创建或提交者时间。各仓 `syncedAt` 仅在入选数据变化时记录成功同步的 UTC 时间。无变化不写文件。遇到超时、限流、空结果、合并记录缺失或正式版本丢失，保留对应仓库的旧数据和时间。全部失败或新仓没有有效快照时同步退出失败。正常静态构建和访客浏览不请求 GitHub。
+- 只存公开标题、时间、类型和来源。新记录默认显示 GitHub 原题，双语标签自动生成。可在 `src/data/progress.ts` 按 `仓库/类型/PR号或完整提交SHA` 补充可选双语摘要。草案转为合并后不会继承旧草案文案。不要从推送时间推断完成度。
+- 运行 `pnpm test:progress` 测试新增、分页、去重和回退。联网复查可连续执行两次 `pnpm sync:progress` 并比较文件。可选的 `GITHUB_TOKEN` 只由同步进程读取，不放入站点变量、快照或浏览器。
+
+### 首次启用定时任务
+
+`.github/workflows/sync-progress.yml` 仅在默认分支 main 上按 UTC 00、06、12、18 时的第 17 分运行，也可在 Actions 手动触发。先确认工作流已进入默认分支、Actions 和 Pages 已启用、仓库规则允许刷新任务用内置令牌写入 main，并检查 CNB 与 EdgeOne 的现有密钥。若分支保护禁止机器人推送，任务会失败，不会强推或绕开规则。工作流在本地分支上不会启用远程调度。
+
+刷新任务仅暂存进度和公告两份快照。没有差异就跳过提交与发布。有变化且推送成功时，直接调用可复用的 `deploy.yml`。由内置令牌产生的 push 不会再触发普通 push 工作流，参见 [GitHub 事件说明](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)。发布队列读取最新 main，将实际构建 SHA 固定给 CNB，避免读取同步前的调用者 SHA。普通 main 推送仍按原路径发布。若提交成功但后续发布失败，重跑失败的发布作业，无变化的定时任务不会重复部署。
+
+### 从 GitHub Discussions 同步组织公告
+
+在 [组织的 Announcements 分类](https://github.com/orgs/Nesoriel/discussions/categories/announcements) 发布正式公告。请把主要信息放在正文开头。网站直接保留原帖标题、发布时间、纯文本摘要和链接，中英文界面使用同一原文，无需重复维护。需要双语时请在原帖中提供。最近三条进入首页，全部公告、搜索、RSS 以及 `/announcements/#notice-<帖号>` 随同一批构建更新。
+
+- `src/data/discussion-source.json` 配置组织内的公开源仓库、分类 slug 和经核实的外部维护者登录名。当前来源是 `Nesoriel/.github` 的 `announcements`。更换来源时，组织所有者需在 [组织 Discussions 设置](https://docs.github.com/en/organizations/managing-organization-settings/enabling-or-disabling-github-discussions-for-an-organization) 选择公开仓库，并确认该分类的格式为 Announcement，仅维护者和管理员能发帖。GitHub 的 DiscussionCategory 字段没有独立的公告格式标识，不能用普通讨论分类替代。
+- 脚本先匿名确认仓库公开，再通过 [GraphQL](https://docs.github.com/en/graphql/guides/using-the-graphql-api-for-discussions) 由 slug 解析分类 ID。每页只请求该 ID 下的 50 条主题，最多 100 页，复查仓库、分类、发布时间和作者。只接受个人账号的 OWNER、MEMBER，或显式配置的 COLLABORATOR。评论、其他分类的置顶讨论、机器人和未发布内容不进入快照。摘要取 bodyText 的前 220 字符，不渲染外部 HTML。
+- 初次启用后在 main 手动运行一次刷新并核对公告步骤。工作流优先使用仓库 Actions Secret `DISCUSSIONS_TOKEN`，否则尝试内置令牌并声明 `discussions: read`。[内置令牌的授权范围限于工作流仓库](https://docs.github.com/en/actions/concepts/security/github_token)。跨仓库读取公共数据需在实际 runner 验证，若出现授权错误，请给官网配置仅覆盖源仓库、Discussions 只读和必要 Metadata 只读的细粒度令牌，按组织策略完成审批。不要授予公告写权限。该密钥只传给公告步骤，不用于提交或部署。内置令牌的 `contents: write` 用于保存官网快照。
+- 本地在同步进程环境提供 `DISCUSSIONS_TOKEN` 后运行 `pnpm sync:announcements`。完整成功的查询按发布时间倒序替换 `src/data/announcements.json`，编辑、删除、移出分类会同步反映。已确认的仓库撤下、转私有、停用讨论或分类消失会清空展示。暂时失联、限流、令牌错误与分页不完整保留上次完整结果，不会改抓全部讨论。
+- 项目进度和公告分步同步。单一来源失败会记录告警，另一来源有变化仍可发布。两者均失败时工作流失败。无差异时不提交、不部署。运行 `pnpm test:sync` 测试两种来源，随后运行 `pnpm check`、`pnpm lint`、`pnpm build:edgeone` 和 `pnpm build:github`。不要将测试帖写入公开源或正式快照。
 
 ### 7.1 项目内容要求
 
@@ -285,7 +310,7 @@ title: string
 slug: string
 description: string
 longDescription?: string
-status: "idea" | "active" | "paused" | "archived"
+status?: "idea" | "active" | "paused" | "archived"
 featured: boolean
 tags: string[]
 techStack: string[]
@@ -302,7 +327,7 @@ visibility: "public" | "hidden"
 
 - `visibility: hidden` 的项目不应出现在公开列表和搜索索引中
 - `featured: true` 的项目应在适当位置优先展示
-- 项目详情页应展示状态、标签、技术栈与相关链接
+- 不推断活跃状态。设置 `status: archived` 可保留旧项目详情，并从当前项目列表和搜索中移除
 - 双语项目条目应共享 `translationKey` 与 `slug`
 
 ### 7.2 Notes 内容要求
@@ -336,46 +361,15 @@ featured: boolean
 - Notes 用于沉淀技术说明、方案取舍、部署记录与架构决策
 - Notes 不是 Pulse 的替代物，也不应承担自动活动流的职责
 
-### 7.3 Nesoriel Pulse
-
-Pulse 是自动生成的实验室活动数据，不是手写博客、手写笔记，也不是单独的内容模式。
-
-数据来源与生成方式：
-
-- 数据源目录：`src/data/pulse/*.json`
-- 生成脚本：`scripts/collect-pulse.mjs`
-- 跟踪仓库清单：`scripts/pulse-repositories.mjs`
-- 如项目启用了额外的 Pulse 站点配置，可在 `src/config/pulse.ts` 维护
-
-维护规则：
-
-- `src/data/pulse/*.json` 属于生成产物，应保持稳定、可审查、适合提交到仓库
-- 生成数据不得包含敏感信息、访问令牌、私有凭据或不应公开的仓库细节
-- Pulse 面向公开的实验室活动摘要，不替代 Projects、Notes 或组织介绍
-- 如果某个时间窗口内没有活动，应生成明确的 no-activity summary，而不是制造伪造内容
-- Pulse 在两个域名上的主内容必须保持一致，不能借此引入单独的中国站内容模式
-
-### 7.4 如何新增或调整 Pulse 跟踪仓库
-
-1. 修改 `scripts/pulse-repositories.mjs`，加入或移除需要跟踪的仓库
-2. 如果当前实现还要求站点侧配置同步更新，则同时检查 `src/config/pulse.ts`
-3. 确认新增仓库适合公开展示，且不会让生成结果暴露敏感信息
-4. 运行 Pulse 采集脚本，更新 `src/data/pulse/*.json`
-5. 审查生成 JSON，确保内容稳定、无敏感信息、无异常噪音
-
-Pulse 的目标是反映自动采集到的 lab activity，不是补写文章，也不是把提交记录包装成手工博客。
-
----
-
 ## 8. 如何新增项目
 
 1. 在 `src/content/projects/` 下新增一个项目内容文件
 2. 为英文和简体中文各新增一条内容，或补齐缺失语言
 3. 按项目集合 schema 填写 frontmatter
 4. 确保同一项目的双语条目共享 `translationKey` 与 `slug`
-5. 补充描述、标签、技术栈与相关链接
+5. 补充描述、标签、技术栈、公开组织仓库链接和已核实进度
 6. 如需在首页或列表中突出展示，设置 `featured: true`
-7. 若暂不公开，使用 `visibility: hidden`
+7. 同步维护公开仓库白名单并生成快照。暂不公开的项目使用 `visibility: hidden` 且不加入白名单
 8. 运行检查命令验证内容无误
 
 建议流程：
@@ -424,45 +418,7 @@ Notes 写作建议：
 
 ## 10. Nesoriel Pulse 数据维护
 
-Pulse 的更新应通过自动化流程完成，而不是手工逐条编辑。
-
-### 10.1 数据与脚本
-
-- 生成结果：`src/data/pulse/*.json`
-- 采集脚本：`scripts/collect-pulse.mjs`
-- 仓库清单：`scripts/pulse-repositories.mjs`
-- 可选配置：`src/config/pulse.ts`
-
-### 10.2 采集状态
-
-2026-07-29 的提交 `06cd70e` 已注释整个采集工作流。当前没有定时或手动触发器。历史报告按 UTC 日期显示。按需执行 `pnpm collect:pulse` 会写入当日和 `latest.json` 两份快照，提交前请审阅差异。仓库返回 404 时采集会失败，避免把无法访问的项目算作零活动。
-
-工作流文件：
-
-```text
-.github/workflows/collect-pulse.yml
-```
-
-将来如决定恢复，应满足以下条件。
-
-- 支持定时触发：`schedule`
-- 支持手动触发：`workflow_dispatch`
-- 使用 `GITHUB_TOKEN` 访问 GitHub API 或仓库上下文
-- 需要 `contents: write` 权限，以便提交更新后的 Pulse 生成数据
-
-权限示例：
-
-```yaml
-permissions:
-  contents: write
-```
-
-### 10.3 数据安全与稳定性
-
-- 仅生成适合公开提交的稳定摘要数据
-- 不写入 secrets、token、邮件地址、私有 issue 内容或其他敏感字段
-- 生成格式应尽量稳定，减少无意义抖动，便于审查与版本管理
-- 当没有可汇总活动时，应输出 no-activity summary
+旧快照保存在 `src/data/pulse/*.json`。提交 `06cd70e` 已注释采集工作流，不要为了更新进度或公告恢复采集。历史工具 `scripts/collect-pulse.mjs` 按 `scripts/pulse-repositories.mjs` 的仓库清单生成 UTC 快照。只有明确恢复维护时才在该清单增减公开仓库，并复核输出中不含凭据和非公开信息。
 
 ---
 
@@ -476,7 +432,7 @@ permissions:
 
 要求：
 
-- 搜索索引应包含当前语言的项目与笔记
+- 搜索索引包含当前语言的项目、进度、公告入口、已发布公告与历史记录。RSS 按原始事件时间倒序输出，保留存档条目。两者共用 `src/lib/indexes.ts`
 - 隐藏项目不得进入索引
 - 草稿笔记不得进入索引
 - RSS 与 Sitemap 中使用的 URL 必须基于 `SITE_URL`
@@ -536,7 +492,7 @@ nesoriel.com
 
 ### 11.3 同步到 CNB 仓库
 
-GitHub 仓库是主仓库。`.github/workflows/deploy.yml` 在 `main` 分支 push 后会先完成 GitHub Pages 构建，然后把当前提交同步到 CNB 仓库。GitHub Pages 部署任务与 CNB 同步任务都依赖同一次构建结果：
+GitHub 仓库是主仓库。`.github/workflows/deploy.yml` 在 `main` 分支 push 后会先完成 GitHub Pages 构建，然后把当前提交同步到 CNB 仓库。进度工作流也复用这一发布路径。GitHub Pages 和 CNB 使用同一构建提交。
 
 ```text
 https://cnb.cool/Nesoriel/nesoriel.cn
@@ -558,7 +514,7 @@ Git Email: cnb@users.noreply.github.com
 注意：
 
 - 不要把 CNB Token 写入仓库文件
-- 同步任务只在 `push` 到 `main` 时执行，手动 `workflow_dispatch` 只用于 GitHub Pages 部署
+- 同步任务在普通 main 推送或进度刷新产生新提交时执行。直接手动运行 deploy 仍仅更新 GitHub Pages
 - CNB 仓库接收到推送后，由 `.cnb.yml` 接管中国大陆站部署
 
 ---
@@ -700,7 +656,7 @@ PSB_RECORD=请替换为真实公安备案号，可选
 - 项目、Notes 与 Pulse 内容保持真实、可维护、可替换
 - 避免 filler text、lorem ipsum 与空泛宣传文案
 - 保持技术说明风格稳定、清晰、克制
-- Notes 承担记录与决策，Pulse 承担自动实验室活动摘要
+- Notes 与 Pulse 仅用于历史存档，不替代当前进度与组织公告
 
 ### 14.5 变更验证
 

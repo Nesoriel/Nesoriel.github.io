@@ -16,6 +16,10 @@ export async function getPublicProjects(locale: Locale = siteConfig.defaultLocal
   });
 }
 
+export async function getPortfolioProjects(locale: Locale) {
+  return (await getPublicProjects(locale)).filter(({ data }) => data.status !== 'archived');
+}
+
 export async function getPublishedNotes(locale: Locale = siteConfig.defaultLocale) {
   const notes = await getCollection('notes', ({ data }) => data.locale === locale && !data.draft);
   return notes.sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());

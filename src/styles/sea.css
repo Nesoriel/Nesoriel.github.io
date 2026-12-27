@@ -149,8 +149,8 @@
     letter-spacing: 0.28em;
   }
   :lang(zh-CN) .subtitle {
-    letter-spacing: 0.82em;
-    text-indent: 0.82em;
+    letter-spacing: 0.55em;
+    text-indent: 0.55em;
   }
   .sextant {
     top: 10%;
@@ -164,12 +164,50 @@
     width: 82%;
   }
   .explore {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.3em;
     font-size: clamp(22px, 6.4vw, 30px);
     margin-bottom: 1.5svh;
     text-shadow:
       0 1px 3px #001423,
       0 1px 8px #001423,
       0 0 13px #001423;
+  }
+  .explore .wide {
+    display: none;
+  }
+  .explore .narrow {
+    display: inline;
+  }
+  .shortcuts {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto auto;
+    font-size: clamp(14px, 4vw, 18px);
+    text-shadow:
+      0 1px 3px #001423,
+      0 0 6px #001423,
+      0 0 12px #001423;
+    letter-spacing: 0.04em;
+  }
+  .shortcuts::before {
+    content: '';
+    position: absolute;
+    inset: -8px -18px;
+    z-index: -1;
+    background: radial-gradient(ellipse, #001628bf 18%, transparent 72%);
+  }
+  .shortcuts a {
+    display: inline-flex;
+    min-height: 44px;
+    min-width: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+  .shortcuts a + a {
+    margin-left: 3vw;
   }
   .shore nav {
     display: block;
@@ -360,6 +398,11 @@
 .destination span:not([hidden]) {
   display: block;
 }
+.destination a {
+  margin-left: 1em;
+  color: #ffda88;
+  font-size: 0.9em;
+}
 .destination strong {
   font-family: var(--serif);
   color: #ffda88;
@@ -450,6 +493,9 @@
     display: block;
     border: 0;
   }
+  .destination a {
+    display: none;
+  }
   .mooring {
     gap: 4vw;
   }
@@ -468,7 +514,7 @@
   }
   :lang(en) .subtitle {
     font-size: clamp(13px, 4.25vw, 22px);
-    letter-spacing: 0.18em;
+    letter-spacing: 0.08em;
   }
 }
 @media (max-height: 720px) and (max-width: 760px) {
@@ -490,8 +536,16 @@
     min-height: 44px;
     align-content: center;
   }
+
   .explore {
     font-size: 22px;
     letter-spacing: 0.08em;
+  }
+}
+
+@media (max-width: 360px) {
+  :lang(en) .explore {
+    font-size: 20px;
+    letter-spacing: 0.04em;
   }
 }

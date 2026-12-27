@@ -5,7 +5,6 @@ title: Vardiel
 slug: vardiel
 description: Linux 故障诊断
 longDescription: 通过命令行或 MCP 调用只读工具，检查 Linux 主机上的网络、容器、指标与日志。
-status: active
 featured: true
 tags: [Linux, Diagnostics, Observability]
 techStack: [Go, MCP, Docker, Kubernetes, Prometheus, Loki]
@@ -16,7 +15,3 @@ visibility: public
 ## 查看诊断工具
 
 在仓库根目录运行 `go run ./cmd/vardiel tool list`，可以查看当前可用的检查项。从 DNS 查询到容器状态检查，每个工具都限定了输入和输出范围。
-
-## 开发进度
-
-当前版本按请求执行只读检查。常驻监测和自动恢复仍在[开发规划](https://github.com/Nesoriel/vardiel/pull/34)中。

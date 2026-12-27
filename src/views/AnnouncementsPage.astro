@@ -1,0 +1,30 @@
+---
+import source from '../data/discussion-source.json';
+import Notices from '../components/Notices.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { localizedPath, type Locale } from '../config/site';
+import { getUi } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { announcements: t, progress } = getUi(locale);
+---
+
+<BaseLayout locale={locale} title={t.title} description={t.intro} canonicalPath="/announcements/">
+  <PageHeader eyebrow="Nesoriel" title={t.title} description={t.intro} />
+  <section class="mx-auto w-full max-w-7xl px-5 pb-20 sm:px-6 lg:px-8">
+    <div class="max-w-3xl"><Notices locale={locale} /></div>
+    <div class="flex flex-wrap gap-x-8">
+      <a
+        class="inline-block py-3 text-site-accent"
+        href={'https://github.com/orgs/Nesoriel/discussions/categories/' + source.category}
+        >GitHub Discussions ↗</a
+      >
+      <a class="inline-block py-3 text-site-accent" href={localizedPath(locale, '/progress/')}
+        >{progress.title} →</a
+      >
+    </div>
+  </section>
+</BaseLayout>

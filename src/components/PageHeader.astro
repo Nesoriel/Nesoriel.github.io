@@ -1,9 +1,18 @@
 ---
-interface Props { heading?: "h1" | "h2"; eyebrow?: string; title: string; description: string; }
-const { heading: Heading = "h1", eyebrow, title, description } = Astro.props;
+interface Props {
+  heading?: 'h1' | 'h2';
+  eyebrow?: string;
+  title: string;
+  description: string;
+}
+const { heading: Heading = 'h1', eyebrow, title, description } = Astro.props;
 ---
-<section class="mx-auto w-full max-w-7xl px-5 pb-10 pt-20 sm:px-6 lg:px-8">
+
+<section class="mx-auto w-full max-w-7xl px-5 pb-7 pt-10 sm:pb-10 sm:pt-20 sm:px-6 lg:px-8">
   {eyebrow && <p class="mb-4 text-sm font-medium uppercase tracking-[0.22em] text-site-accent">{eyebrow}</p>}
-  <Heading class="max-w-4xl text-4xl font-semibold tracking-[-0.045em] sm:text-5xl lg:text-6xl">{title}</Heading>
+  <Heading
+    class="max-w-4xl text-[clamp(1.8rem,9vw,2.25rem)] font-semibold tracking-[-0.045em] sm:text-5xl lg:text-6xl"
+    >{title}</Heading
+  >
   <p class="mt-5 max-w-2xl text-base leading-8 text-site-muted sm:text-lg">{description}</p>
 </section>

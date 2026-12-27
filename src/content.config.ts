@@ -13,7 +13,7 @@ const projects = defineCollection({
     slug: z.string(),
     description: z.string(),
     longDescription: z.string().optional(),
-    status: z.enum(['idea', 'active', 'paused', 'archived']),
+    status: z.enum(['idea', 'active', 'paused', 'archived']).optional(),
     featured: z.boolean().default(false),
     tags: z.array(z.string()).default([]),
     techStack: z.array(z.string()).default([]),

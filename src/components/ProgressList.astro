@@ -1,0 +1,85 @@
+---
+import Changes from './Changes.astro';
+import { localizedPath, type Locale } from '../config/site';
+import { portfolio } from '../lib/progress';
+import { getUi } from '../i18n/ui';
+interface Props {
+  locale: Locale;
+  preview?: boolean;
+}
+const { locale, preview } = Astro.props;
+const entries = await portfolio(locale);
+const t = getUi(locale);
+const Heading = preview ? 'h3' : 'h2';
+---
+
+<div class="progress-list">
+  {
+    entries.map(({ project: { data }, href, events, syncedAt }) => (
+      <article id={data.slug + '-progress'}>
+        <div>
+          <Heading>
+            <a href={href}>
+              {data.title} <span>→</span>
+            </a>
+          </Heading>
+          <p>{preview ? data.description : (data.longDescription ?? data.description)}</p>
+          {!preview && (
+            <small>
+              {t.progress.checked} ·{' '}
+              <time datetime={syncedAt}>{syncedAt.slice(0, 16).replace('T', ' ')} UTC</time>
+            </small>
+          )}
+        </div>
+        <Changes locale={locale} events={events} compact={preview} timeline />
+      </article>
+    ))
+  }
+</div>
+<a class="inline-block py-4 text-site-accent" href={localizedPath(locale, '/projects/') + '#directory'}
+  >{t.home.directory} →</a
+>
+<style>
+  article {
+    display: grid;
+    grid-template-columns: minmax(190px, 30%) 1fr;
+    gap: 32px;
+    padding: 24px 0;
+    border-block-start: 1px solid var(--color-site-border);
+  }
+  small {
+    display: block;
+    color: var(--color-site-subtle);
+    margin-top: 12px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  article:last-child {
+    border-block-end: 1px solid var(--color-site-border);
+  }
+  h2,
+  h3 {
+    font-size: clamp(26px, 2.1vw, 34px);
+    line-height: 1.2;
+  }
+  p {
+    font-size: 15px;
+    line-height: 1.7;
+    margin-top: 8px;
+    color: var(--color-site-muted);
+  }
+  a:hover,
+  span {
+    color: var(--color-site-accent);
+  }
+  span {
+    font-size: 18px;
+    vertical-align: middle;
+  }
+  @media (max-width: 680px) {
+    article {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+  }
+</style>

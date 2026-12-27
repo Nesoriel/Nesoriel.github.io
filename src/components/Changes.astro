@@ -1,0 +1,138 @@
+---
+import { localizedPath, type Locale } from '../config/site';
+import { getUi } from '../i18n/ui';
+import type { ProgressEvent } from '../lib/progress';
+
+interface Props {
+  locale: Locale;
+  events: ProgressEvent[];
+  compact?: boolean;
+  inProject?: boolean;
+  timeline?: boolean;
+}
+const { locale, events, compact } = Astro.props;
+const t = getUi(locale).progress;
+const visible = compact
+  ? events.filter((event, i) => i === events.findIndex((other) => other.kind === event.kind))
+  : events;
+const layer = localizedPath(locale, '/projects/astralith/');
+---
+
+<div class:list={['changes', { timeline: Astro.props.timeline }]}>
+  {
+    visible.map((event) => (
+      <div class="change" id={compact ? undefined : event.id}>
+        <div class="evidence">
+          <span class:list={{ draft: event.kind === 'draft' || event.kind === 'open' }}>
+            {t.kinds[event.kind]}
+          </span>
+          <time datetime={event.date}>{event.date.slice(0, 10)}</time>
+          <a href={event.source}>{event.ref} ↗</a>
+          {event.layer && !Astro.props.inProject && <a href={layer + '#' + event.ref}>{t.layer} →</a>}
+        </div>
+        <p>{event.description}</p>
+      </div>
+    ))
+  }
+</div>
+<style>
+  .changes {
+    font-size: 15px;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+  .change {
+    position: relative;
+  }
+  .timeline .change {
+    padding: 0 0 24px 30px;
+  }
+  .timeline .change:last-child {
+    padding-bottom: 0;
+  }
+  .timeline .change:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    inset: 17px auto -17px 6px;
+    width: 1px;
+    background: var(--color-site-accent);
+    opacity: 0.45;
+  }
+  .timeline .change::after {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 2px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--color-site-bg);
+    border: 1px solid var(--color-site-accent);
+  }
+  .timeline .change:first-child::after {
+    transform: rotate(45deg);
+    border-radius: 0;
+    background: var(--color-site-accent);
+    box-shadow:
+      0 0 0 3px var(--color-site-bg),
+      0 0 0 4px color-mix(in srgb, var(--color-site-accent) 50%, transparent);
+  }
+  .timeline .change:first-child p {
+    font-size: 16px;
+  }
+  .timeline .change:first-child time {
+    color: var(--color-site);
+  }
+  .timeline time {
+    order: -1;
+    letter-spacing: 0.03em;
+  }
+  .timeline .change:target {
+    background: color-mix(in srgb, var(--color-site-accent) 6%, transparent);
+  }
+  @media (pointer: coarse) {
+    .timeline .change::after {
+      top: 16px;
+    }
+  }
+  .changes:not(.timeline) .change + .change {
+    margin-top: 12px;
+  }
+  .evidence {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    font-size: 14px;
+  }
+  span {
+    color: var(--color-site-cyan);
+    font-weight: 600;
+  }
+  span.draft,
+  a {
+    color: var(--color-site-accent);
+  }
+  time {
+    color: var(--color-site-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+  a {
+    padding: 5px 0;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (max-width: 360px) {
+    .evidence {
+      column-gap: 10px;
+      font-size: 13px;
+    }
+  }
+  @media (pointer: coarse) {
+    a {
+      padding: 9px 0;
+    }
+  }
+</style>
