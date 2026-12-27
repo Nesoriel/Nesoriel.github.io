@@ -97,7 +97,7 @@ scripts/
   collect-pulse.mjs      # 采集并生成 Pulse 数据
   pulse-repositories.mjs # Pulse 跟踪仓库清单
 .github/
-  workflows/
+  archive/
     collect-pulse.yml    # 已注释停用的 Pulse 工作流
 ```
 
@@ -300,8 +300,8 @@ PSB_RECORD=请替换为真实公安备案号，可选
 - `src/data/discussion-source.json` 配置组织内的公开源仓库、分类 slug 和经核实的外部维护者登录名。当前来源是 `Nesoriel/.github` 的 `announcements`。更换来源时，组织所有者需在 [组织 Discussions 设置](https://docs.github.com/en/organizations/managing-organization-settings/enabling-or-disabling-github-discussions-for-an-organization) 选择公开仓库，并确认该分类的格式为 Announcement，仅维护者和管理员能发帖。GitHub 的 DiscussionCategory 字段没有独立的公告格式标识，不能用普通讨论分类替代。
 - 脚本先匿名确认仓库公开，再通过 [GraphQL](https://docs.github.com/en/graphql/guides/using-the-graphql-api-for-discussions) 由 slug 解析分类 ID。每页只请求该 ID 下的 50 条主题，最多 100 页，复查仓库、分类、发布时间和作者。只接受个人账号的 OWNER、MEMBER，或显式配置的 COLLABORATOR。评论、其他分类的置顶讨论、机器人和未发布内容不进入快照。摘要取 bodyText 的前 220 字符，不渲染外部 HTML。
 - 初次启用后在 main 手动运行一次刷新并核对公告步骤。工作流优先使用仓库 Actions Secret `DISCUSSIONS_TOKEN`，否则尝试内置令牌并声明 `discussions: read`。[内置令牌的授权范围限于工作流仓库](https://docs.github.com/en/actions/concepts/security/github_token)。跨仓库读取公共数据需在实际 runner 验证，若出现授权错误，请给官网配置仅覆盖源仓库、Discussions 只读和必要 Metadata 只读的细粒度令牌，按组织策略完成审批。不要授予公告写权限。该密钥只传给公告步骤，不用于提交或部署。内置令牌的 `contents: write` 用于保存官网快照。
-- 本地在同步进程环境提供 `DISCUSSIONS_TOKEN` 后运行 `pnpm sync:announcements`。完整成功的查询按发布时间倒序替换 `src/data/announcements.json`，编辑、删除、移出分类会同步反映。已确认的仓库撤下、转私有、停用讨论或分类消失会清空展示。暂时失联、限流、令牌错误与分页不完整保留上次完整结果，不会改抓全部讨论。
-- 项目进度和公告分步同步。单一来源失败会记录告警，另一来源有变化仍可发布。两者均失败时工作流失败。无差异时不提交、不部署。运行 `pnpm test:sync` 测试两种来源，随后运行 `pnpm check`、`pnpm lint`、`pnpm build:edgeone` 和 `pnpm build:github`。不要将测试帖写入公开源或正式快照。
+- 本地在同步进程环境提供 `DISCUSSIONS_TOKEN` 后运行 `pnpm sync:announcements`。完整成功的查询按发布时间倒序替换 `src/data/announcements.json`，编辑、删除、移出分类会同步反映。已确认的仓库撤下、转私有、停用讨论会清空展示。分类缺失、暂时失联、限流、令牌错误与分页不完整保留上次完整结果，不会改抓全部讨论。
+- 项目进度和公告分步同步。任一来源读取失败会标记工作流失败，另一来源有变化仍可发布。公告成功时日志包含分类 ID 和筛选前的讨论数量。无差异时不提交、不部署。运行 `pnpm test:sync` 测试两种来源，随后运行 `pnpm check`、`pnpm lint`、`pnpm build:edgeone` 和 `pnpm build:github`。不要将测试帖写入公开源或正式快照。
 
 ### 7.1 项目内容要求
 

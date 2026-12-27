@@ -44,13 +44,6 @@ jobs:
         env:
           DISCUSSIONS_TOKEN: ${{ secrets.DISCUSSIONS_TOKEN || github.token }}
         run: node scripts/sync-announcements.mjs
-      - name: Report incomplete sync
-        if: steps.progress.outcome == 'failure' || steps.announcements.outcome == 'failure'
-        run: |
-          echo "::warning::Check source access. A failed source retains its previous snapshot."
-          if [[ "${{ steps.progress.outcome }}" == failure && "${{ steps.announcements.outcome }}" == failure ]]; then
-            exit 1
-          fi
       - name: Save only changed evidence
         id: save
         run: |
@@ -65,9 +58,15 @@ jobs:
           git push origin HEAD:main
           echo 'changed=true' >> "$GITHUB_OUTPUT"
 
+      - name: Report incomplete sync
+        if: steps.progress.outcome == 'failure' || steps.announcements.outcome == 'failure'
+        run: |
+          echo "::error::Incomplete sync. Check source access and category visibility."
+          exit 1
+
   publish:
     needs: refresh
-    if: needs.refresh.outputs.changed == 'true'
+    if: ${{ !cancelled() && needs.refresh.outputs.changed == 'true' }}
     permissions:
       contents: read
       pages: write

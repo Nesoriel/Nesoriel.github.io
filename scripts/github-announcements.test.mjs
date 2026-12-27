@@ -12,7 +12,7 @@ const repo = {
   isPrivate: false,
   isFork: false,
   hasDiscussionsEnabled: true,
-  discussionCategory: cat,
+  discussionCategories: { totalCount: 1, nodes: [cat] },
 };
 const response = (fields) => ({ data: { repository: { ...repo, ...fields } } });
 const post = (number, extra = {}) => ({
@@ -30,7 +30,7 @@ const post = (number, extra = {}) => ({
 const api = (nodes, options = {}) => ({
   metadata: async () => meta,
   query: async (query, vars) => {
-    assert.equal(vars.slug, source.category);
+    assert.equal(vars.repo, source.repository);
     if (query === resolveCategory) return response({});
     assert.equal(query, fetchPage);
     assert.ok(query.includes('categoryId:$id'));
@@ -104,7 +104,7 @@ test('editing, moving and deletion fully replace the feed', async () => {
   assert.deepEqual(removed.items, []);
   assert.ok(removed.changed);
 });
-test('public absence, disabled Discussions and missing category revoke cached output without unfiltered query', async () => {
+test('revoke on private or disabled repository, retain on missing category without unfiltered query', async () => {
   for (const data of [null, { ...meta, private: true }, { ...meta, has_discussions: false }]) {
     const result = await syncAnnouncements(
       previous,
@@ -118,14 +118,15 @@ test('public absence, disabled Discussions and missing category revoke cached ou
     assert.deepEqual(result.items, []);
     assert.equal(result.status, 'disabled');
   }
+  const hidden = await syncAnnouncements(
+    previous,
+    api([], { query: async () => response({ isPrivate: true }) }),
+  );
+  assert.equal(hidden.status, 'disabled');
+  assert.deepEqual(hidden.items, []);
   for (const payload of [
-    response({ isPrivate: true }),
-    response({ discussionCategory: null }),
-    response({ discussionCategory: { ...cat, isAnswerable: true } }),
-    {
-      ...response({ discussionCategory: null }),
-      errors: [{ type: 'NOT_FOUND', path: ['repository', 'discussionCategory'] }],
-    },
+    response({ discussionCategories: { totalCount: 1, nodes: [{ ...cat, slug: 'general' }] } }),
+    response({ discussionCategories: { totalCount: 1, nodes: [{ ...cat, isAnswerable: true }] } }),
   ]) {
     const result = await syncAnnouncements(
       previous,
@@ -137,8 +138,26 @@ test('public absence, disabled Discussions and missing category revoke cached ou
       }),
     );
     assert.equal(result.status, 'missing');
-    assert.deepEqual(result.items, []);
+    assert.deepEqual(result.items, previous);
+    assert.equal(result.changed, false);
   }
+});
+test('a hidden or truncated cross-repository category listing is not a successful empty feed', async () => {
+  for (const payload of [
+    response({ hasDiscussionsEnabled: false }),
+    response({ discussionCategories: { totalCount: 0, nodes: [] } }),
+    response({ discussionCategories: { totalCount: 2, nodes: [cat] } }),
+    { ...response({}), errors: [{ type: 'NOT_FOUND' }] },
+  ]) {
+    const result = await syncAnnouncements(previous, api([], { query: async () => payload }));
+    assert.equal(result.status, 'unavailable');
+    assert.deepEqual(result.items, previous);
+  }
+  const empty = await syncAnnouncements(previous, api([]));
+  assert.equal(empty.status, 'synced');
+  assert.equal(empty.categoryId, cat.id);
+  assert.equal(empty.total, 0);
+  assert.deepEqual(empty.items, []);
 });
 test('partial, failed or incomplete responses cannot publish partial results', async () => {
   const working = api([post(1), post(2), post(3)]);

@@ -2,11 +2,11 @@ import config from '../src/data/discussion-source.json' with { type: 'json' };
 export const source = config;
 
 const identity = 'nameWithOwner visibility isPrivate isFork hasDiscussionsEnabled';
-const category = 'discussionCategory(slug: $slug) { id slug isAnswerable }';
-export const resolveCategory = `query Category($repo:String!, $slug:String!) {
+const category = 'discussionCategories(first:100) { totalCount nodes { id slug isAnswerable } }';
+export const resolveCategory = `query Category($repo:String!) {
   repository(owner:"Nesoriel",name:$repo){ ${identity} ${category} }
 }`;
-export const fetchPage = `query Announcements($repo:String!,$slug:String!,$id:ID!,$cursor:String) {
+export const fetchPage = `query Announcements($repo:String!,$id:ID!,$cursor:String) {
   repository(owner:"Nesoriel",name:$repo) {
     ${identity} ${category}
     discussions(categoryId:$id,first:50,after:$cursor,orderBy:{field:CREATED_AT,direction:DESC}) {
@@ -91,20 +91,16 @@ function inspect(payload, config) {
     (repo.isPrivate === true ||
       repo.visibility === 'PRIVATE' ||
       repo.visibility === 'INTERNAL' ||
-      repo.hasDiscussionsEnabled === false ||
       repo.isFork === true)
   )
     return null;
+  // A token scoped to the website may see the public repository but not
+  // its Discussions. A hidden category must never erase a valid snapshot.
   if (payload.errors?.length) {
-    if (
-      repo &&
-      payload.errors.every(
-        (error) => error.type === 'NOT_FOUND' && error.path?.join('.') === 'repository.discussionCategory',
-      )
-    )
-      return null;
-    throw new Error('partial query');
+    const code = payload.errors[0]?.type;
+    throw new Error(['NOT_FOUND', 'FORBIDDEN', 'RATE_LIMITED'].includes(code) ? code : 'partial query');
   }
+  if (repo?.hasDiscussionsEnabled === false) throw new Error('Discussions not visible to GraphQL');
   if (
     !repo ||
     repo.isPrivate !== false ||
@@ -114,11 +110,14 @@ function inspect(payload, config) {
   )
     throw new Error('incomplete metadata');
   if (repo.nameWithOwner !== 'Nesoriel/' + config.repository) return null;
-  const cat = repo.discussionCategory;
-  if (cat === null) return null;
+  const list = repo.discussionCategories;
+  if (!Array.isArray(list?.nodes) || !list.nodes.length || list.totalCount !== list.nodes.length)
+    throw new Error('empty or incomplete category list');
+  const cat = list.nodes.find((node) => node.slug === config.category);
+  if (!cat) throw new Error('category not found');
   if (!cat?.id) throw new Error('incomplete category');
-  if (cat.slug !== config.category || cat.isAnswerable !== false) return null;
-  return repo;
+  if (cat.isAnswerable !== false) throw new Error('category not found');
+  return { ...repo, discussionCategory: cat };
 }
 
 export async function syncAnnouncements(previous, api = github(), config = source) {
@@ -148,8 +147,8 @@ export async function syncAnnouncements(previous, api = github(), config = sourc
       meta.has_discussions !== true
     )
       throw new Error('incomplete source');
-    const resolved = inspect(await api.query(resolveCategory, { repo, slug }), config);
-    if (!resolved) return save([], 'missing');
+    const resolved = inspect(await api.query(resolveCategory, { repo }), config);
+    if (!resolved) return save([], 'disabled');
     const id = resolved.discussionCategory.id;
     let cursor = null,
       count = 0,
@@ -157,8 +156,9 @@ export async function syncAnnouncements(previous, api = github(), config = sourc
     const items = [],
       seen = new Set();
     for (let page = 0; page < 100; page++) {
-      const result = inspect(await api.query(fetchPage, { repo, slug, id, cursor }), config);
-      if (!result || result.discussionCategory.id !== id) return save([], 'missing');
+      const result = inspect(await api.query(fetchPage, { repo, id, cursor }), config);
+      if (!result) return save([], 'disabled');
+      if (result.discussionCategory.id !== id) return save(previous, 'missing');
       const { nodes, pageInfo, totalCount } = result.discussions;
       if (
         !Number.isSafeInteger(totalCount) ||
@@ -177,17 +177,29 @@ export async function syncAnnouncements(previous, api = github(), config = sourc
       }
       if (!pageInfo.hasNextPage) {
         if (count !== total) throw new Error('incomplete result');
-        return save(
+        const snapshot = save(
           items.sort((a, b) => Date.parse(b.date) - Date.parse(a.date) || b.number - a.number),
           'synced',
         );
+        return { ...snapshot, categoryId: id, total };
       }
       if (!pageInfo.endCursor || pageInfo.endCursor === cursor) throw new Error('invalid cursor');
       cursor = pageInfo.endCursor;
     }
     throw new Error('too many pages');
-  } catch {
-    // Never write partial pages, log response bodies or expose credentials.
-    return save(previous, 'unavailable');
+  } catch (error) {
+    if (error?.message === 'category not found') return save(previous, 'missing');
+    // Only expose known diagnostics, never response bodies or credentials.
+    const reason = [
+      'partial query',
+      'NOT_FOUND',
+      'FORBIDDEN',
+      'RATE_LIMITED',
+      'Discussions not visible to GraphQL',
+      'empty or incomplete category list',
+    ].includes(error?.message)
+      ? error.message
+      : 'request or validation failed';
+    return { ...save(previous, 'unavailable'), reason };
   }
 }
